@@ -1,0 +1,14 @@
+# LendFlow – Digital Loan Origination System
+
+Dự án phân tích nghiệp vụ cá nhân: số hóa luồng khởi tạo khoản vay tiêu dùng cho Lumen Finance, một công ty tài chính giả định. Luồng trong phạm vi: nộp hồ sơ → eKYC → tra cứu CIC và chấm điểm → duyệt hoặc từ chối → ký hợp đồng điện tử → giải ngân.
+
+## Bài toán
+
+Lumen duyệt vay thủ công: trung vị 3,5 ngày từ nộp hồ sơ đến giải ngân, 38% hồ sơ bỏ ngang trước khi có quyết định, quyết định phụ thuộc từng thẩm định viên và khó chứng minh tuân thủ khi bị thanh tra (số liệu giả định).
+
+## Tài liệu
+
+| Giai đoạn | Tài liệu |
+| --- | --- |
+| Khởi tạo | [Project Charter](project-management/project-charter.md) |
+| Khảo sát | [Stakeholder Analysis](discovery/stakeholder-analysis.md) · [Bối cảnh pháp lý](discovery/regulatory-context.md) · [Kế hoạch thu thập yêu cầu](discovery/requirement-elicitation.md) · [Biên bản phỏng vấn](discovery/interview-notes.md) · [Mục tiêu, KPI, phạm vi](discovery/business-goals-kpis-and-scope.md) · [Câu hỏi mở và giả định](discovery/open-questions-log.md) |
