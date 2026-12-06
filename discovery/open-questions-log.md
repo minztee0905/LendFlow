@@ -38,13 +38,14 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 
 | Mã | Câu hỏi | Cần xác nhận | Ảnh hưởng | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| Q-01 | Giới hạn 100 triệu đồng dư nợ cho vay tiêu dùng mỗi khách hàng của công ty tài chính (Thông tư 43/2016 sửa đổi) còn áp dụng hay đã thay đổi sau Thông tư 29/2026? | Pháp chế | REG-03, C-04, A-12 | Có giả định | A-12: giới hạn sản phẩm ở 100 triệu nên đúng trong cả hai trường hợp. Rule C-04 vẫn cần con số chính xác vì tính trên tổng dư nợ. |
-| Q-02 | Sau khi Thông tư 29/2026 bãi bỏ Điều 32c và 32h, yêu cầu nào về cho vay bằng phương tiện điện tử và eKYC còn hiệu lực? | Pháp chế | REG-02, C-01, F-03 | Mở | Cần đọc văn bản hợp nhất 86/VBHN-NHNN. |
-| Q-03 | Hình thức đồng ý tra CIC nào được chấp nhận trên kênh số (đánh dấu ô, OTP, chữ ký điện tử)? Kết quả tra cứu có hiệu lực trong bao lâu? | Pháp chế | REG-04, C-02, F-04 | Mở | |
+| Q-01 | Thông tư 43/2016 (giới hạn 100 triệu đồng dư nợ cho vay tiêu dùng mỗi khách hàng của công ty tài chính) có bị sửa đổi hoặc thay thế sau năm 2019 không? | Pháp chế | REG-03, C-04, A-12 | Có giả định | Giới hạn 100 triệu đã đối chiếu trong văn bản hợp nhất năm 2019. Ngưỡng 400 triệu của Thông tư 29/2026 không áp dụng vì Thông tư 39/2016 Điều 5 khoản 2 điểm g để cho vay tiêu dùng của công ty tài chính theo văn bản riêng. Giả định: giới hạn 100 triệu còn hiệu lực. |
+| Q-02 | Sau khi Thông tư 29/2026 bãi bỏ Điều 32c và 32h, yêu cầu nào về cho vay bằng phương tiện điện tử và eKYC còn hiệu lực? | Pháp chế | REG-02, C-01, F-03 | Đóng | Đã trả lời bằng văn bản hợp nhất 86/VBHN-NHNN: còn Điều 32a, 32b, 32d, 32đ, 32e. Tóm tắt tại mục 3 Bối cảnh pháp lý. |
+| Q-03 | Hình thức đồng ý dùng thông tin tín dụng để chấm điểm nào được chấp nhận trên kênh số (đánh dấu ô, OTP, chữ ký điện tử)? Kết quả tra CIC được dùng trong bao lâu? | Pháp chế | REG-04, REG-06, C-02, F-04 | Mở | Thông tư 15/2023 không đặt yêu cầu đồng ý riêng khi tổ chức tín dụng tra CIC; yêu cầu đồng ý đến từ Luật 91/2025 Điều 27. |
 | Q-04 | Loại chữ ký điện tử dùng cho hợp đồng tín dụng: chữ ký số có chứng thư hay chữ ký điện tử dạng OTP? | Pháp chế, CNTT | REG-05, C-05, F-10 | Mở | Ảnh hưởng chi phí và trải nghiệm ký. |
 | Q-05 | Khi từ chối, Lumen phải hoặc không được công bố gì về lý do? | Pháp chế | LG-Q06, F-13 | Có giả định | Giả định: chỉ thông báo kết quả bằng mẫu đã duyệt, không nêu điểm hay nội dung CIC. |
 | Q-06 | Hồ sơ điện tử, dữ liệu sinh trắc học và hợp đồng phải lưu bao lâu? Hồ sơ bị từ chối hoặc bỏ ngang thì xóa sau bao lâu? | Pháp chế, ATTT | REG-05, REG-06, ERD | Mở | |
 | Q-07 | Có phải kiểm tra danh sách cấm, danh sách cảnh báo về phòng, chống rửa tiền ở bước khởi tạo khoản vay không? | Tuân thủ | REG-07 | Mở | |
+| Q-20 | Văn bản hướng dẫn Luật 91/2025 quy định gì về sự đồng ý khi xử lý dữ liệu sinh trắc học? | Pháp chế | REG-06, C-02, F-03 | Mở | Chưa xác minh được nghị định hướng dẫn. |
 
 ### 3.2. Chính sách tín dụng
 

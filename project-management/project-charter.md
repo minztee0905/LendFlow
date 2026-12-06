@@ -94,4 +94,4 @@ Phân tích chi tiết: [Stakeholder Analysis](../discovery/stakeholder-analysis
 
 - Dự án do một người thực hiện; tích hợp chỉ được đặc tả, không kết nối hệ thống thật.
 - Luồng phải tuân thủ khung pháp lý về cho vay, eKYC, thông tin tín dụng, giao dịch điện tử và bảo vệ dữ liệu cá nhân. Tóm tắt và nguồn: [Bối cảnh pháp lý](../discovery/regulatory-context.md).
-- Hạn mức sản phẩm được đặt ở 10–100 triệu đồng để nằm trong giới hạn cho vay tiêu dùng của công ty tài chính kể cả khi quy định chưa được đối chiếu xong (Q-01).
+- Hạn mức sản phẩm được đặt ở 10–100 triệu đồng để nằm trong giới hạn 100 triệu đồng dư nợ mỗi khách hàng của công ty tài chính theo Thông tư 43/2016 (C-04, Q-01).

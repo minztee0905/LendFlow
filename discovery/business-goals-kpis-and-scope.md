@@ -108,7 +108,7 @@ Các định nghĩa này sẽ thành câu SQL ở giai đoạn dashboard. "Ngày
 
 ## 6. Ràng buộc
 
-- Pháp lý: các ràng buộc C-01 đến C-07 trong [Bối cảnh pháp lý](regulatory-context.md).
+- Pháp lý: các ràng buộc C-01 đến C-09 trong [Bối cảnh pháp lý](regulatory-context.md).
 - Lumen chưa chọn nhà cung cấp eKYC và chữ ký điện tử; đặc tả tích hợp phải không phụ thuộc vào một nhà cung cấp cụ thể (A-11).
 - KPI-07 chỉ đo được sau khi khoản vay đến hạn kỳ đầu, tức ít nhất một tháng sau giải ngân.
 
