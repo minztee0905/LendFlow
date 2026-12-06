@@ -31,6 +31,8 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | A-12 | Sản phẩm trong phạm vi: vay tiền mặt tín chấp 10–100 triệu đồng, kỳ hạn 6–36 tháng, trả góp hằng tháng | Quyết định phạm vi, xem Q-01 | Phạm vi MVP, decision table |
 | A-13 | Mô hình chấm điểm tín dụng đã có, do Rủi ro sở hữu, trả về điểm và nhóm điểm qua API nội bộ | Charter | API spec, decision table |
 | A-14 | Khoản vay trên 50 triệu đồng luôn chuyển thẩm định thủ công | RK-Q06 | Decision table |
+| A-15 | Lumen có 25 thẩm định viên. Cách tính: 5.580 hồ sơ có quyết định/tháng × 40 phút ≈ 3.720 giờ ≈ 23 FTE (160 giờ/FTE/tháng); làm tròn lên 25 người để có dư cho nghỉ phép và hồ sơ phải xử lý lại | Suy ra từ A-01, A-03, A-06 | Quy đổi KPI-05, KPI-06 ra nhân lực |
+| A-16 | Trung vị từ nộp đủ hồ sơ đến có quyết định là khoảng 2 ngày làm việc; 1,5 ngày còn lại của A-02 nằm ở khâu hẹn ký hợp đồng và chờ giải ngân theo lô | Suy ra từ A-02, A-05, UW-Q01, SL-Q01, OP-Q01; cần đối chiếu dữ liệu thật (Q-19) | Baseline KPI-02 |
 
 ## 3. Câu hỏi mở
 

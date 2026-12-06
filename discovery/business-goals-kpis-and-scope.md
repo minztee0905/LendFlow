@@ -30,6 +30,7 @@ Tỷ lệ chuyển đổi toàn phễu: khoảng **24%**.
 - 30% hồ sơ phải bổ sung giấy tờ ít nhất một lần, mỗi lần chờ 1–2 ngày.
 - Một hồ sơ thẩm định thủ công tốn khoảng 40 phút công.
 - 100% hồ sơ đi qua thẩm định thủ công, kể cả hồ sơ bị loại ngay từ rule cơ bản.
+- Bộ phận thẩm định có 25 người; khối lượng hiện tại cần khoảng 23 FTE (A-15).
 
 **Rủi ro (A-09):** tỷ lệ khoản vay quá hạn trên 30 ngày ở kỳ trả nợ đầu tiên (FPD30) là 4,5%.
 
@@ -48,7 +49,7 @@ Tỷ lệ chuyển đổi toàn phễu: khoảng **24%**.
 | Mã | Chỉ số | Baseline | Mục tiêu sau 6 tháng vận hành | Business Goal |
 | --- | --- | --- | --- | --- |
 | KPI-01 | TAT đầu-cuối: trung vị từ nộp đủ hồ sơ đến giải ngân thành công | 3,5 ngày làm việc | ≤ 1 ngày làm việc | BG-01 |
-| KPI-02 | Thời gian ra quyết định: trung vị từ nộp đủ hồ sơ đến có quyết định | Khoảng 2 ngày làm việc | Tự động: ≤ 5 phút; thủ công: ≤ 4 giờ làm việc | BG-01 |
+| KPI-02 | Thời gian ra quyết định: trung vị từ nộp đủ hồ sơ đến có quyết định | Khoảng 2 ngày làm việc (A-16) | Tự động: ≤ 5 phút; thủ công: ≤ 4 giờ làm việc | BG-01 |
 | KPI-03 | Tỷ lệ bỏ ngang trước quyết định | 38% | ≤ 25% | BG-02 |
 | KPI-04 | Tỷ lệ chuyển đổi toàn phễu (bắt đầu → giải ngân) | 24% | ≥ 35% | BG-02 |
 | KPI-05 | Tỷ lệ quyết định tự động (không cần người thẩm định) | 0% | ≥ 60% | BG-03 |
@@ -60,6 +61,16 @@ Tỷ lệ chuyển đổi toàn phễu: khoảng **24%**.
 **Chỉ số theo dõi, không đặt mục tiêu:** tỷ lệ duyệt (baseline 45%). Theo Sponsor (SP-Q03), dự án không nhằm nới chính sách, nên tỷ lệ duyệt chỉ được theo dõi để phát hiện thay đổi bất thường sau khi tự động hóa.
 
 KPI-07 là chỉ số "hàng rào": các KPI tốc độ chỉ được coi là đạt khi KPI-07 không xấu đi.
+
+**Quy đổi ra nhân lực thẩm định** (giữ nguyên 5.580 hồ sơ có quyết định/tháng, 160 giờ/FTE/tháng):
+
+| Kịch bản | Hồ sơ thẩm định thủ công | Phút/hồ sơ | Giờ công/tháng | FTE cần |
+| --- | --- | --- | --- | --- |
+| Hiện tại | 5.580 | 40 | 3.720 | ~23 |
+| Chỉ đạt KPI-05 (60% tự động) | 2.232 | 40 | 1.488 | ~9 |
+| Đạt KPI-05 và KPI-06 | 2.232 | 15 | 558 | ~3,5 |
+
+Đạt cả hai KPI giải phóng khoảng 19–20 FTE. Dùng phần nhân lực này để xử lý hồ sơ tăng thêm khi tỷ lệ bỏ ngang giảm (KPI-03), hay bố trí sang việc khác, là quyết định của Sponsor, không thuộc phạm vi dự án.
 
 ## 4. Định nghĩa và cách tính
 
