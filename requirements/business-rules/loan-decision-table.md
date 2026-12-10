@@ -6,7 +6,7 @@
 
 **Chủ sở hữu rule:** Quản lý Rủi ro tín dụng (ST-03)
 
-**Trạng thái:** Đề xuất. Mọi ngưỡng là giả định (A-23 đến A-31), chưa được Rủi ro xác nhận.
+**Trạng thái:** Đã chốt ngưỡng cho thiết kế. Các ngưỡng vẫn là giả định (A-23 đến A-31) vì stakeholder là giả lập.
 
 ---
 
