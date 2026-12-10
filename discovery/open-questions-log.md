@@ -33,6 +33,12 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | A-14 | Khoản vay trên 50 triệu đồng luôn chuyển thẩm định thủ công | RK-Q06 | Decision table |
 | A-15 | Lumen có 25 thẩm định viên. Cách tính: 5.580 hồ sơ có quyết định/tháng × 40 phút ≈ 3.720 giờ ≈ 23 FTE (160 giờ/FTE/tháng); làm tròn lên 25 người để có dư cho nghỉ phép và hồ sơ phải xử lý lại | Suy ra từ A-01, A-03, A-06 | Quy đổi KPI-05, KPI-06 ra nhân lực |
 | A-16 | Trung vị từ nộp đủ hồ sơ đến có quyết định là khoảng 2 ngày làm việc; 1,5 ngày còn lại của A-02 nằm ở khâu hẹn ký hợp đồng và chờ giải ngân theo lô | Suy ra từ A-02, A-05, UW-Q01, SL-Q01, OP-Q01; cần đối chiếu dữ liệu thật (Q-19) | Baseline KPI-02 |
+| A-17 | Vận hành mất khoảng 10 phút công cho mỗi khoản giải ngân (kiểm tra hợp đồng, tạo khoản vay, lập lệnh) | Giả lập, OP-Q01 | Phân bổ thời gian As-Is |
+| A-18 | Phân bổ 3,5 ngày của hồ sơ điển hình: chờ hàng đợi 1,0 ngày; thẩm định đến quyết định 1,0 ngày; hẹn ký 1,0 ngày; ký đến giải ngân 0,5 ngày. Ngày làm việc 8 giờ | Suy ra từ A-02, A-16, UW-Q01, SL-Q01, OP-Q01 | Pain point PP-01, PP-02, PP-04 |
+| A-19 | Phân rã bỏ ngang mỗi tháng: 1.350 hồ sơ bỏ trước khi nộp đủ; 2.295 hồ sơ (30% của 7.650 hồ sơ nộp đủ) phải bổ sung, 1.150 trong số đó bỏ; 920 hồ sơ rút trong lúc chờ quyết định; 22 khoản hủy sau giải ngân lỗi | Suy ra từ A-03, A-05, A-08 | Phễu As-Is, dữ liệu giả |
+| A-20 | Khoản vay bình quân 45 triệu đồng | Giả lập | Quy đổi pain point ra giá trị giải ngân |
+| A-21 | 20% hồ sơ có quyết định vi phạm rule loại trừ (khoảng 1.116 hồ sơ/tháng) | Giả lập, RK-Q02 | PP-06, decision table |
+| A-22 | Thời hạn và số lần thử: As-Is hủy hồ sơ nếu quá 5 ngày không bổ sung; To-Be cho thử lại eKYC 3 lần, đề nghị hết hạn sau 7 ngày, CIC hoặc chấm điểm quá thời gian chờ thì chuyển thẩm định, hệ thống tự gửi lại lệnh giải ngân 2 lần | Đề xuất D-01 đến D-04 trong To-Be | BPMN, API spec |
 
 ## 3. Câu hỏi mở
 
@@ -42,12 +48,12 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | --- | --- | --- | --- | --- | --- |
 | Q-01 | Thông tư 43/2016 (giới hạn 100 triệu đồng dư nợ cho vay tiêu dùng mỗi khách hàng của công ty tài chính) có bị sửa đổi hoặc thay thế sau năm 2019 không? | Pháp chế | REG-03, C-04, A-12 | Có giả định | Giới hạn 100 triệu đã đối chiếu trong văn bản hợp nhất năm 2019. Ngưỡng 400 triệu của Thông tư 29/2026 không áp dụng vì Thông tư 39/2016 Điều 5 khoản 2 điểm g để cho vay tiêu dùng của công ty tài chính theo văn bản riêng. Giả định: giới hạn 100 triệu còn hiệu lực. |
 | Q-02 | Sau khi Thông tư 29/2026 bãi bỏ Điều 32c và 32h, yêu cầu nào về cho vay bằng phương tiện điện tử và eKYC còn hiệu lực? | Pháp chế | REG-02, C-01, F-03 | Đóng | Đã trả lời bằng văn bản hợp nhất 86/VBHN-NHNN: còn Điều 32a, 32b, 32d, 32đ, 32e. Tóm tắt tại mục 3 Bối cảnh pháp lý. |
-| Q-03 | Hình thức đồng ý dùng thông tin tín dụng để chấm điểm nào được chấp nhận trên kênh số (đánh dấu ô, OTP, chữ ký điện tử)? Kết quả tra CIC được dùng trong bao lâu? | Pháp chế | REG-04, REG-06, C-02, F-04 | Mở | Thông tư 15/2023 không đặt yêu cầu đồng ý riêng khi tổ chức tín dụng tra CIC; yêu cầu đồng ý đến từ Luật 91/2025 Điều 27. |
+| Q-03 | Hình thức đồng ý dùng thông tin tín dụng để chấm điểm nào được chấp nhận trên kênh số (đánh dấu ô, OTP, chữ ký điện tử)? Kết quả tra CIC được dùng trong bao lâu? | Pháp chế | REG-04, REG-06, C-02, F-04 | Có giả định | Giả định: đánh dấu đồng ý kèm xác thực OTP; kết quả CIC dùng trong 7 ngày (cùng thời hạn đề nghị, A-22). Thông tư 15/2023 không đặt yêu cầu đồng ý riêng khi tổ chức tín dụng tra CIC; yêu cầu đồng ý đến từ Luật 91/2025 Điều 27. |
 | Q-04 | Loại chữ ký điện tử dùng cho hợp đồng tín dụng: chữ ký số có chứng thư hay chữ ký điện tử dạng OTP? | Pháp chế, CNTT | REG-05, C-05, F-10 | Mở | Ảnh hưởng chi phí và trải nghiệm ký. |
 | Q-05 | Khi từ chối, Lumen phải hoặc không được công bố gì về lý do? | Pháp chế | LG-Q06, F-13 | Có giả định | Giả định: chỉ thông báo kết quả bằng mẫu đã duyệt, không nêu điểm hay nội dung CIC. |
 | Q-06 | Hồ sơ điện tử, dữ liệu sinh trắc học và hợp đồng phải lưu bao lâu? Hồ sơ bị từ chối hoặc bỏ ngang thì xóa sau bao lâu? | Pháp chế, ATTT | REG-05, REG-06, ERD | Mở | |
 | Q-07 | Có phải kiểm tra danh sách cấm, danh sách cảnh báo về phòng, chống rửa tiền ở bước khởi tạo khoản vay không? | Tuân thủ | REG-07 | Mở | |
-| Q-20 | Văn bản hướng dẫn Luật 91/2025 quy định gì về sự đồng ý khi xử lý dữ liệu sinh trắc học? | Pháp chế | REG-06, C-02, F-03 | Mở | Chưa xác minh được nghị định hướng dẫn. |
+| Q-20 | Văn bản hướng dẫn Luật 91/2025 quy định gì về sự đồng ý khi xử lý dữ liệu sinh trắc học? | Pháp chế | REG-06, C-02, F-03 | Có giả định | Giả định: coi dữ liệu sinh trắc học là dữ liệu nhạy cảm, cần một lần đồng ý riêng, rõ ràng trước eKYC. |
 
 ### 3.2. Chính sách tín dụng
 
@@ -63,9 +69,9 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 
 | Mã | Câu hỏi | Cần xác nhận | Ảnh hưởng | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| Q-15 | Lệnh giải ngân lỗi được xử lý lại tự động bao nhiêu lần trước khi chuyển Vận hành? | Vận hành | F-12, KPI-08 | Mở | |
+| Q-15 | Lệnh giải ngân lỗi được xử lý lại tự động bao nhiêu lần trước khi chuyển Vận hành? | Vận hành | F-12, KPI-08 | Có giả định | A-22: tự gửi lại 2 lần. |
 | Q-16 | Có giải ngân ngoài giờ hành chính, cuối tuần không? | Vận hành, ngân hàng đối tác | F-11, KPI-01 | Mở | Quyết định cách tính ngày làm việc trong KPI-01. |
-| Q-17 | Khi đã ký hợp đồng nhưng tạo khoản vay trên core banking thất bại thì xử lý thế nào? | Vận hành, CNTT | F-11 | Mở | Sẽ đặc tả trong sequence diagram. |
+| Q-17 | Khi đã ký hợp đồng nhưng tạo khoản vay trên core banking thất bại thì xử lý thế nào? | Vận hành, CNTT | F-11 | Có giả định | Hệ thống gửi lại; vẫn lỗi thì chuyển Vận hành (EX-07 trong To-Be). Chi tiết trong API spec. |
 | Q-18 | Thời gian phản hồi tối đa chấp nhận được của từng đối tác (eKYC, CIC, chấm điểm) là bao lâu? | CNTT | API spec, KPI-02 | Mở | |
 
 ### 3.4. KPI và dữ liệu

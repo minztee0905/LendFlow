@@ -12,3 +12,4 @@ Lumen duyệt vay thủ công: trung vị 3,5 ngày từ nộp hồ sơ đến g
 | --- | --- |
 | Khởi tạo | [Project Charter](project-management/project-charter.md) |
 | Khảo sát | [Stakeholder Analysis](discovery/stakeholder-analysis.md) · [Bối cảnh pháp lý](discovery/regulatory-context.md) · [Kế hoạch thu thập yêu cầu](discovery/requirement-elicitation.md) · [Biên bản phỏng vấn](discovery/interview-notes.md) · [Mục tiêu, KPI, phạm vi](discovery/business-goals-kpis-and-scope.md) · [Câu hỏi mở và giả định](discovery/open-questions-log.md) |
+| Quy trình | [As-Is và pain point](process-models/as-is-and-pain-point-analysis.md) · [To-Be](process-models/to-be-process.md) · [BPMN As-Is](process-models/as-is/) · [BPMN To-Be](process-models/to-be/) |
