@@ -4,7 +4,7 @@
 
 **Doanh nghiệp:** Lumen Finance (giả định)
 
-**Trạng thái:** Đề xuất. Quyết định D-06 đến D-12 chờ duyệt.
+**Trạng thái:** Đã chốt quyết định D-06 đến D-12 ở mục 6.
 
 ---
 
@@ -39,7 +39,7 @@ flowchart LR
 | INT-06 | Core banking | T-05, T-16, sau T-17 | Đồng bộ | Số CCCD, thông tin khoản vay, tài khoản nhận tiền |
 | INT-07 | Cổng giải ngân | T-17 | Bất đồng bộ, webhook | Tên, số tài khoản người nhận, số tiền |
 
-INT-06 được gọi ở T-05 để lấy dư nợ, kỳ trả và số ngày quá hạn tại Lumen (KO-03, KO-04 trong [Decision Table](../business-rules/loan-decision-table.md)). BPMN To-Be hiện chưa vẽ message flow này.
+INT-06 được gọi ở T-05 để lấy dư nợ, kỳ trả và số ngày quá hạn tại Lumen (KO-03, KO-04 trong [Decision Table](../business-rules/loan-decision-table.md)).
 
 ## 2. Nguyên tắc thiết kế
 
@@ -101,7 +101,7 @@ Ví dụ lỗi:
 
 Ngân sách thời gian cho quyết định tự động: tra dư nợ, CIC, chấm điểm và decision table cộng lại tối đa khoảng 3 phút nếu mọi lần thử đều hết thời gian chờ. Con số này nằm trong mục tiêu 5 phút của KPI-02.
 
-## 6. Quyết định chờ duyệt
+## 6. Quyết định đã chốt
 
 | Mã | Đề xuất | Lý do |
 | --- | --- | --- |

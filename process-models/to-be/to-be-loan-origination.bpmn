@@ -21,6 +21,8 @@
     <bpmn:messageFlow id="Msg_10" name="" sourceRef="Ext_Sign" targetRef="S8" />
     <bpmn:messageFlow id="Msg_11" name="" sourceRef="S9" targetRef="Ext_Core" />
     <bpmn:messageFlow id="Msg_12" name="Mã khoản vay" sourceRef="Ext_Core" targetRef="S9" />
+    <bpmn:messageFlow id="Msg_15" name="Số CCCD" sourceRef="S2" targetRef="Ext_Core" />
+    <bpmn:messageFlow id="Msg_16" name="Dư nợ, quá hạn" sourceRef="Ext_Core" targetRef="S2" />
     <bpmn:messageFlow id="Msg_13" name="" sourceRef="S10" targetRef="Ext_Pay" />
     <bpmn:messageFlow id="Msg_14" name="Kết quả" sourceRef="Ext_Pay" targetRef="S10" />
     <bpmn:textAnnotation id="Note_1">
@@ -699,7 +701,7 @@
         <dc:Bounds x="3640" y="40" width="150" height="60" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Ext_Core_di" bpmnElement="Ext_Core" isHorizontal="true">
-        <dc:Bounds x="3805" y="40" width="150" height="60" />
+        <dc:Bounds x="1180" y="-60" width="2775" height="60" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Ext_Pay_di" bpmnElement="Ext_Pay" isHorizontal="true">
         <dc:Bounds x="3970" y="40" width="150" height="60" />
@@ -792,12 +794,26 @@
         <di:waypoint x="3735" y="100" />
         <di:waypoint x="3735" y="365" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_15_di" bpmnElement="Msg_15">
+        <di:waypoint x="1225" y="365" />
+        <di:waypoint x="1225" y="0" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1130" y="108" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_16_di" bpmnElement="Msg_16">
+        <di:waypoint x="1265" y="0" />
+        <di:waypoint x="1265" y="365" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1271" y="108" width="90" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Msg_11_di" bpmnElement="Msg_11">
         <di:waypoint x="3860" y="365" />
-        <di:waypoint x="3860" y="100" />
+        <di:waypoint x="3860" y="0" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Msg_12_di" bpmnElement="Msg_12">
-        <di:waypoint x="3900" y="100" />
+        <di:waypoint x="3900" y="0" />
         <di:waypoint x="3900" y="365" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="3906" y="108" width="90" height="28" />
