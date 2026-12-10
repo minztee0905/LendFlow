@@ -38,7 +38,7 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | A-19 | Phân rã bỏ ngang mỗi tháng: 1.350 hồ sơ bỏ trước khi nộp đủ; 2.295 hồ sơ (30% của 7.650 hồ sơ nộp đủ) phải bổ sung, 1.150 trong số đó bỏ; 920 hồ sơ rút trong lúc chờ quyết định; 22 khoản hủy sau giải ngân lỗi | Suy ra từ A-03, A-05, A-08 | Phễu As-Is, dữ liệu giả |
 | A-20 | Khoản vay bình quân 45 triệu đồng | Giả lập | Quy đổi pain point ra giá trị giải ngân |
 | A-21 | 20% hồ sơ có quyết định vi phạm rule loại trừ (khoảng 1.116 hồ sơ/tháng) | Giả lập, RK-Q02 | PP-06, decision table |
-| A-22 | Thời hạn và số lần thử: As-Is hủy hồ sơ nếu quá 5 ngày không bổ sung; To-Be cho thử lại eKYC 3 lần, đề nghị hết hạn sau 7 ngày, CIC hoặc chấm điểm quá thời gian chờ thì chuyển thẩm định, hệ thống tự gửi lại lệnh giải ngân 2 lần | Đề xuất D-01 đến D-04 trong To-Be | BPMN, API spec |
+| A-22 | Thời hạn và số lần thử: As-Is hủy hồ sơ nếu quá 5 ngày không bổ sung; To-Be cho thử lại eKYC 3 lần, đề nghị hết hạn sau 7 ngày, CIC hoặc chấm điểm quá thời gian chờ thì chuyển thẩm định, hệ thống tự gửi lại lệnh giải ngân 2 lần | Quyết định D-01 đến D-04 trong To-Be | BPMN, API spec |
 
 ## 3. Câu hỏi mở
 

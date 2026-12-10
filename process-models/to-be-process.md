@@ -4,7 +4,7 @@
 
 **Doanh nghiệp:** Lumen Finance (giả định)
 
-**Trạng thái:** Đề xuất, chờ chốt các quyết định ở mục 7.
+**Trạng thái:** Đã chốt các quyết định thiết kế ở mục 7.
 
 ---
 
@@ -102,9 +102,9 @@ Sau khi tự động hóa, phần chờ còn lại chủ yếu là thời gian c
 | C-08 Lưu trữ dữ liệu sinh trắc học, nhật ký | T-04, T-15 |
 | C-09 Quyết định truy được về rule và người chịu trách nhiệm | T-05, T-09, T-10 |
 
-## 7. Quyết định cần chốt
+## 7. Quyết định thiết kế đã chốt
 
-| Mã | Đề xuất | Lý do |
+| Mã | Quyết định | Lý do |
 | --- | --- | --- |
 | D-01 | Thử lại eKYC tối đa 3 lần | Đủ cho lỗi do ánh sáng, góc chụp; hạn chế thử giả mạo nhiều lần |
 | D-02 | Đề nghị khoản vay hết hạn sau 7 ngày | Kết quả CIC và điểm không còn mới sau một tuần |
