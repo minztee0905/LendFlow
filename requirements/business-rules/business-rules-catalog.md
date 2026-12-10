@@ -89,4 +89,4 @@ Catalog không chứa cơ chế kỹ thuật như timeout, idempotency key hay �
 | BR-DB-01 | Chỉ gửi lệnh giải ngân khi hợp đồng đã ký và khoản vay đã được tạo thành công trên core banking. | Ràng buộc | T-15, T-16 |
 | BR-DB-02 | Số tiền giải ngân bằng số tiền trên hợp đồng; mỗi hợp đồng chỉ được giải ngân một lần. | Ràng buộc | KPI-08 |
 | BR-DB-03 | Ngay trước khi tạo khoản vay, kiểm tra lại tổng dư nợ tại Lumen cộng số tiền vay không vượt 100 triệu đồng. | Ràng buộc | C-04 |
-| BR-DB-04 | Lệnh giải ngân lỗi được hệ thống tự gửi lại tối đa 2 lần; vẫn lỗi thì chuyển Vận hành. | Điều kiện kích hoạt | D-04 |
+| BR-DB-04 | Lệnh giải ngân lỗi tạm thời được hệ thống tự gửi lại tối đa 2 lần; lỗi vĩnh viễn hoặc vẫn lỗi sau 2 lần thì chuyển Vận hành. Lệnh chưa rõ kết quả thì tra trạng thái, không gửi lệnh mới. | Điều kiện kích hoạt | D-04, D-08 |

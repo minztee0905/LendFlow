@@ -28,7 +28,7 @@ File gốc: [to-be-loan-origination.bpmn](to-be/to-be-loan-origination.bpmn) (m�
 | T-02 | Khách hàng | Đồng ý xử lý dữ liệu cá nhân và sinh trắc học | | C-02 |
 | T-03 | Khách hàng | Đọc chip CCCD, chụp khuôn mặt | | |
 | T-04 | LendFlow | Xác thực eKYC | Nhà cung cấp eKYC | C-01, C-08 |
-| T-05 | LendFlow | Kiểm tra rule loại trừ và trùng lặp số điện thoại, tài khoản, thiết bị | | C-09 |
+| T-05 | LendFlow | Kiểm tra rule loại trừ và trùng lặp số điện thoại, tài khoản, thiết bị | Core banking (dư nợ, quá hạn tại Lumen) | C-09 |
 | T-06 | Khách hàng | Đồng ý dùng thông tin tín dụng để chấm điểm | | C-02 |
 | T-07 | LendFlow | Tra cứu CIC | CIC | |
 | T-08 | LendFlow | Chấm điểm tín dụng | Dịch vụ chấm điểm | C-03 |

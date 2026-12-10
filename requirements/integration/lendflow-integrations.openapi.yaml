@@ -1,0 +1,708 @@
+openapi: 3.1.0
+info:
+  title: LendFlow integration adapters
+  version: 1.0.0
+  description: >
+    Hợp đồng giữa LendFlow và lớp adapter cho bảy hệ thống ngoài (D-06).
+    Diễn giải nghiệp vụ ở api-spec.md; quy ước chung ở integration-overview.md.
+    Số tiền tính bằng đồng (VND).
+servers:
+  - url: https://adapters.lendflow.example
+security:
+  - oauth2: []
+tags:
+  - name: INT-01 eKYC
+    description: T-03, T-04
+  - name: INT-02 CIC
+    description: T-07
+  - name: INT-03 Scoring
+    description: T-08, dịch vụ nội bộ của Rủi ro
+  - name: INT-04 Account verification
+    description: T-13
+  - name: INT-05 E-signature
+    description: T-14, T-15
+  - name: INT-06 Core banking
+    description: T-05, T-16, sau T-17
+  - name: INT-07 Payout
+    description: T-17
+
+paths:
+  /ekyc/v1/sessions:
+    post:
+      tags: [INT-01 eKYC]
+      operationId: createEkycSession
+      summary: Tạo phiên eKYC cho SDK
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [applicationId]
+              properties:
+                applicationId: { type: string, example: APP-000123 }
+      responses:
+        '201':
+          description: Đã tạo phiên
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessionId, sdkToken, expiresAt]
+                properties:
+                  sessionId: { type: string, example: eks_7f3a }
+                  sdkToken: { type: string }
+                  expiresAt: { type: string, format: date-time }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /ekyc/v1/sessions/{sessionId}/result:
+    get:
+      tags: [INT-01 eKYC]
+      operationId: getEkycResult
+      summary: Lấy kết quả eKYC từ server
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Kết quả eKYC
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EkycResult' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '410': { $ref: '#/components/responses/Problem' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /cic/v1/reports:
+    post:
+      tags: [INT-02 CIC]
+      operationId: createCicReport
+      summary: Tra báo cáo tín dụng CIC
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [applicationId, idNumber, fullName, dateOfBirth, consentId, consentAt]
+              properties:
+                applicationId: { type: string }
+                idNumber: { $ref: '#/components/schemas/IdNumber' }
+                fullName: { type: string }
+                dateOfBirth: { type: string, format: date }
+                consentId: { type: string, description: Bằng chứng đồng ý ở T-06 (BR-CR-01) }
+                consentAt: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Báo cáo tín dụng; khách chưa có lịch sử vẫn trả 200 với hasRecord = false
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CicReport' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+        '504': { $ref: '#/components/responses/Problem' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /scoring/v1/scores:
+    post:
+      tags: [INT-03 Scoring]
+      operationId: createScore
+      summary: Chấm điểm tín dụng, không nhận dữ liệu định danh
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [applicationId, features]
+              properties:
+                applicationId: { type: string }
+                features:
+                  type: object
+                  required: [age, monthlyIncome, requestedAmount, termMonths, lumenOutstanding]
+                  properties:
+                    age: { type: integer, minimum: 18 }
+                    monthlyIncome: { $ref: '#/components/schemas/Money' }
+                    requestedAmount: { $ref: '#/components/schemas/Money' }
+                    termMonths: { type: integer, minimum: 6, maximum: 36 }
+                    lumenOutstanding: { $ref: '#/components/schemas/Money' }
+                    cic:
+                      description: Bỏ trống khi CIC không phản hồi (RF-07)
+                      oneOf:
+                        - $ref: '#/components/schemas/CicSummary'
+                        - type: 'null'
+      responses:
+        '200':
+          description: Điểm tín dụng
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [applicationId, score, modelVersion, scoredAt]
+                properties:
+                  applicationId: { type: string }
+                  score: { type: integer, minimum: 300, maximum: 850, example: 740 }
+                  modelVersion: { type: string, example: PD-2026.2 }
+                  reasonCodes: { type: array, maxItems: 4, items: { type: string } }
+                  scoredAt: { type: string, format: date-time }
+        '422': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /account-verification/v1/inquiries:
+    post:
+      tags: [INT-04 Account verification]
+      operationId: verifyAccount
+      summary: Tra tên chủ tài khoản
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BankAccountRef' }
+      responses:
+        '200':
+          description: Kết quả tra cứu; LendFlow tự so tên (BR-SG-01)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BankAccountRef'
+                  - type: object
+                    required: [accountStatus]
+                    properties:
+                      accountStatus: { type: string, enum: [ACTIVE, CLOSED, NOT_FOUND] }
+                      accountName: { type: [string, 'null'], example: NGUYEN VAN AN }
+        '422': { $ref: '#/components/responses/Problem' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /esign/v1/envelopes:
+    post:
+      tags: [INT-05 E-signature]
+      operationId: createEnvelope
+      summary: Tạo hợp đồng chờ ký
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contractId, document, documentHash, templateVersion, signer]
+              properties:
+                contractId: { type: string, example: HD-000123 }
+                document: { type: string, contentEncoding: base64, contentMediaType: application/pdf }
+                documentHash: { type: string, description: SHA-256 của file PDF }
+                templateVersion: { type: string, example: HDTD-TC-2026.1 }
+                signer:
+                  type: object
+                  required: [fullName, idNumber, phone]
+                  properties:
+                    fullName: { type: string }
+                    idNumber: { $ref: '#/components/schemas/IdNumber' }
+                    phone: { type: string }
+      responses:
+        '201':
+          description: Đã tạo hợp đồng
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /esign/v1/envelopes/{envelopeId}:
+    get:
+      tags: [INT-05 E-signature]
+      operationId: getEnvelope
+      summary: Tra trạng thái và bằng chứng ký
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/EnvelopeId'
+      responses:
+        '200':
+          description: Hợp đồng
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /esign/v1/envelopes/{envelopeId}/otp:
+    post:
+      tags: [INT-05 E-signature]
+      operationId: sendSigningOtp
+      summary: Gửi OTP ký (D-10)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/EnvelopeId'
+      responses:
+        '200':
+          description: Đã gửi OTP
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [otpExpiresAt, otpsRemaining]
+                properties:
+                  otpExpiresAt: { type: string, format: date-time }
+                  otpsRemaining: { type: integer, maximum: 4 }
+        '410': { $ref: '#/components/responses/Problem' }
+        '423': { $ref: '#/components/responses/Problem' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /esign/v1/envelopes/{envelopeId}/sign:
+    post:
+      tags: [INT-05 E-signature]
+      operationId: signEnvelope
+      summary: Khách nhập OTP để ký
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/EnvelopeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [otp, disclosureAcknowledgedAt, deviceId, ipAddress]
+              properties:
+                otp: { type: string, pattern: '^[0-9]{6}$' }
+                disclosureAcknowledgedAt: { type: string, format: date-time, description: C-06 }
+                deviceId: { type: string }
+                ipAddress: { type: string }
+      responses:
+        '200':
+          description: Đã ký
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '410': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '423': { $ref: '#/components/responses/Problem' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /esign/v1/envelopes/{envelopeId}/document:
+    get:
+      tags: [INT-05 E-signature]
+      operationId: downloadSignedDocument
+      summary: Tải hợp đồng đã ký
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/EnvelopeId'
+      responses:
+        '200':
+          description: File PDF đã ký
+          content:
+            application/pdf:
+              schema: { type: string, contentMediaType: application/pdf }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /core/v1/exposure-inquiries:
+    post:
+      tags: [INT-06 Core banking]
+      operationId: getExposure
+      summary: Dư nợ, kỳ trả, quá hạn tại Lumen (T-05)
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idNumber]
+              properties:
+                idNumber: { $ref: '#/components/schemas/IdNumber' }
+      responses:
+        '200':
+          description: Khách mới trả về các giá trị 0
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [outstandingBalance, monthlyInstallment, maxDaysPastDue]
+                properties:
+                  outstandingBalance: { $ref: '#/components/schemas/Money' }
+                  monthlyInstallment: { $ref: '#/components/schemas/Money' }
+                  maxDaysPastDue: { type: integer, minimum: 0 }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /core/v1/loans:
+    post:
+      tags: [INT-06 Core banking]
+      operationId: createLoan
+      summary: Tạo khoản vay chờ giải ngân (T-16, D-11)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoanRequest' }
+      responses:
+        '201':
+          description: Đã tạo; gửi lại cùng Idempotency-Key trả lại khoản vay cũ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Loan' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /core/v1/loans/{loanId}/activation:
+    post:
+      tags: [INT-06 Core banking]
+      operationId: activateLoan
+      summary: Kích hoạt khoản vay khi giải ngân thành công
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/LoanId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payoutId, disbursedAt]
+              properties:
+                payoutId: { type: string }
+                disbursedAt: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Đã kích hoạt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Loan' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /core/v1/loans/{loanId}/cancellation:
+    post:
+      tags: [INT-06 Core banking]
+      operationId: cancelLoan
+      summary: Hủy khoản vay chưa giải ngân (EX-08)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/LoanId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, example: PAYOUT_FAILED }
+      responses:
+        '200':
+          description: Đã hủy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Loan' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /payouts/v1/payouts:
+    post:
+      tags: [INT-07 Payout]
+      operationId: createPayout
+      summary: Gửi lệnh chi (T-17)
+      description: Idempotency-Key phải bằng payoutId. Hết thời gian chờ thì GET, không tạo lệnh mới (D-08).
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payoutId, loanId, amount, beneficiary, narrative]
+              properties:
+                payoutId: { type: string, pattern: '^HD-[0-9]{6}-[0-9]+$', example: HD-000123-1 }
+                loanId: { type: string }
+                amount: { $ref: '#/components/schemas/Money' }
+                beneficiary: { $ref: '#/components/schemas/BankAccount' }
+                narrative: { type: string, example: LUMEN GIAI NGAN HD-000123 }
+      responses:
+        '202':
+          description: Đã nhận lệnh
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payout' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+  /payouts/v1/payouts/{payoutId}:
+    get:
+      tags: [INT-07 Payout]
+      operationId: getPayout
+      summary: Tra trạng thái lệnh chi
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - { name: payoutId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Trạng thái lệnh
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payout' }
+        '4XX': { $ref: '#/components/responses/Problem' }
+        '5XX': { $ref: '#/components/responses/Problem' }
+
+webhooks:
+  envelopeSigned:
+    post:
+      tags: [INT-05 E-signature]
+      operationId: onEnvelopeSigned
+      summary: Nhà cung cấp ký điện tử báo hợp đồng đã ký
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/Timestamp'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [eventId, type, envelopeId, occurredAt]
+              properties:
+                eventId: { type: string }
+                type: { type: string, const: envelope.signed }
+                envelopeId: { type: string }
+                occurredAt: { type: string, format: date-time }
+      responses:
+        '204': { description: Đã nhận; LendFlow gọi GET envelope để đối chiếu }
+  payoutResult:
+    post:
+      tags: [INT-07 Payout]
+      operationId: onPayoutResult
+      summary: Cổng giải ngân báo kết quả lệnh chi
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/Timestamp'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [eventId, type, payoutId, status, occurredAt]
+              properties:
+                eventId: { type: string }
+                type: { type: string, enum: [payout.completed, payout.failed] }
+                payoutId: { type: string }
+                status: { type: string, enum: [SUCCEEDED, FAILED] }
+                failureCode: { $ref: '#/components/schemas/PayoutFailureCode' }
+                retryable: { type: boolean }
+                occurredAt: { type: string, format: date-time }
+      responses:
+        '204': { description: Đã nhận; LendFlow gọi GET payout để đối chiếu }
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.lendflow.example/oauth2/token
+          scopes: {}
+
+  parameters:
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string }
+    EnvelopeId:
+      name: envelopeId
+      in: path
+      required: true
+      schema: { type: string }
+    LoanId:
+      name: loanId
+      in: path
+      required: true
+      schema: { type: string }
+    Signature:
+      name: X-Signature
+      in: header
+      required: true
+      description: HMAC-SHA256 của X-Timestamp và body
+      schema: { type: string }
+    Timestamp:
+      name: X-Timestamp
+      in: header
+      required: true
+      schema: { type: string, format: date-time }
+
+  responses:
+    Problem:
+      description: Lỗi theo RFC 9457
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    Money:
+      type: integer
+      minimum: 0
+      description: Số tiền, đơn vị đồng
+    IdNumber:
+      type: string
+      pattern: '^[0-9]{12}$'
+      description: Số CCCD 12 chữ số
+    Problem:
+      type: object
+      required: [type, title, status, code, retryable, requestId]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string, example: CIC_TIMEOUT }
+        detail: { type: string }
+        retryable: { type: boolean }
+        requestId: { type: string, format: uuid }
+        attemptsLeft: { type: integer, description: Chỉ có ở OTP_INVALID }
+    EkycResult:
+      type: object
+      required: [sessionId, status]
+      properties:
+        sessionId: { type: string }
+        status: { type: string, enum: [PASSED, FAILED, PENDING] }
+        chip:
+          type: object
+          properties:
+            authentic: { type: boolean }
+            idNumber: { $ref: '#/components/schemas/IdNumber' }
+            fullName: { type: string }
+            dateOfBirth: { type: string, format: date }
+            expiryDate: { type: string, format: date }
+        liveness:
+          type: object
+          properties:
+            passed: { type: boolean }
+        faceMatch:
+          type: object
+          properties:
+            score: { type: number, minimum: 0, maximum: 1 }
+            passed: { type: boolean }
+        failureReasons:
+          type: array
+          items: { type: string, enum: [CHIP_NOT_AUTHENTIC, LIVENESS_FAILED, FACE_MISMATCH, ID_EXPIRED] }
+        evidenceId: { type: string }
+        completedAt: { type: string, format: date-time }
+    CicSummary:
+      type: object
+      required: [hasRecord]
+      properties:
+        hasRecord: { type: boolean }
+        worstCurrentDebtGroup: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+        activeLenderCount: { type: integer, minimum: 0 }
+        hadBadDebtLast36Months: { type: boolean }
+        totalOutstanding: { $ref: '#/components/schemas/Money' }
+    CicReport:
+      allOf:
+        - $ref: '#/components/schemas/CicSummary'
+        - type: object
+          required: [reportId, queriedAt]
+          properties:
+            reportId: { type: string }
+            queriedAt: { type: string, format: date-time }
+    BankAccountRef:
+      type: object
+      required: [bankCode, accountNumber]
+      properties:
+        bankCode: { type: string, example: '970400' }
+        accountNumber: { type: string, example: '0123456789' }
+    BankAccount:
+      allOf:
+        - $ref: '#/components/schemas/BankAccountRef'
+        - type: object
+          required: [accountName]
+          properties:
+            accountName: { type: string }
+    Envelope:
+      type: object
+      required: [envelopeId, status]
+      properties:
+        envelopeId: { type: string }
+        status: { type: string, enum: [CREATED, SIGNED, EXPIRED, LOCKED] }
+        templateVersion: { type: string }
+        documentHash: { type: string }
+        signedDocumentHash: { type: string }
+        signedAt: { type: string, format: date-time }
+        evidence:
+          type: object
+          properties:
+            otpTransactionId: { type: string }
+            phone: { type: string, description: Đã che }
+            ipAddress: { type: string }
+            certificateId: { type: string, description: Chỉ có nếu dùng chữ ký số (Q-04) }
+    LoanRequest:
+      type: object
+      required: [contractId, signedAt, customer, principal, termMonths, annualRate, repaymentMethod, disbursementAccount, decisionId, ruleSetVersion]
+      properties:
+        contractId: { type: string }
+        signedAt: { type: string, format: date-time }
+        customer:
+          type: object
+          required: [idNumber, fullName, dateOfBirth, phone]
+          properties:
+            idNumber: { $ref: '#/components/schemas/IdNumber' }
+            fullName: { type: string }
+            dateOfBirth: { type: string, format: date }
+            phone: { type: string }
+        principal: { $ref: '#/components/schemas/Money' }
+        termMonths: { type: integer, minimum: 6, maximum: 36 }
+        annualRate: { type: number, example: 0.24 }
+        repaymentMethod: { type: string, const: ANNUITY }
+        disbursementAccount: { $ref: '#/components/schemas/BankAccount' }
+        decisionId: { type: string }
+        ruleSetVersion: { type: string, example: RS-1.0 }
+    Loan:
+      type: object
+      required: [loanId, status]
+      properties:
+        loanId: { type: string }
+        status: { type: string, enum: [PENDING_DISBURSEMENT, ACTIVE, CANCELLED] }
+        installmentAmount: { $ref: '#/components/schemas/Money' }
+        firstDueDate: { type: string, format: date }
+    PayoutFailureCode:
+      type: string
+      enum: [BENEFICIARY_BANK_UNAVAILABLE, NETWORK_ERROR, ACCOUNT_CLOSED, ACCOUNT_NOT_FOUND, NAME_MISMATCH, INSUFFICIENT_FUNDS]
+    Payout:
+      type: object
+      required: [payoutId, status]
+      properties:
+        payoutId: { type: string }
+        status: { type: string, enum: [PROCESSING, SUCCEEDED, FAILED] }
+        failureCode: { $ref: '#/components/schemas/PayoutFailureCode' }
+        retryable: { type: boolean }
+        bankReference: { type: string }
+        completedAt: { type: string, format: date-time }

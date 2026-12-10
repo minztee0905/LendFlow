@@ -79,9 +79,9 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | Mã | Câu hỏi | Cần xác nhận | Ảnh hưởng | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
 | Q-15 | Lệnh giải ngân lỗi được xử lý lại tự động bao nhiêu lần trước khi chuyển Vận hành? | Vận hành | F-12, KPI-08 | Có giả định | A-22: tự gửi lại 2 lần. |
-| Q-16 | Có giải ngân ngoài giờ hành chính, cuối tuần không? | Vận hành, ngân hàng đối tác | F-11, KPI-01 | Mở | Quyết định cách tính ngày làm việc trong KPI-01. |
+| Q-16 | Có giải ngân ngoài giờ hành chính, cuối tuần không? | Vận hành, ngân hàng đối tác | F-11, KPI-01 | Có giả định | D-12: cổng giải ngân chạy 24/7, giải ngân cả ngoài giờ hành chính. |
 | Q-17 | Khi đã ký hợp đồng nhưng tạo khoản vay trên core banking thất bại thì xử lý thế nào? | Vận hành, CNTT | F-11 | Có giả định | Hệ thống gửi lại; vẫn lỗi thì chuyển Vận hành (EX-07 trong To-Be). Chi tiết trong API spec. |
-| Q-18 | Thời gian phản hồi tối đa chấp nhận được của từng đối tác (eKYC, CIC, chấm điểm) là bao lâu? | CNTT | API spec, KPI-02 | Mở | |
+| Q-18 | Thời gian phản hồi tối đa chấp nhận được của từng đối tác (eKYC, CIC, chấm điểm) là bao lâu? | CNTT | API spec, KPI-02 | Có giả định | D-07: thời gian chờ và số lần thử lại trong Tổng quan tích hợp mục 5. |
 
 ### 3.4. KPI và dữ liệu
 
