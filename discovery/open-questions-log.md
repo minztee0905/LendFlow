@@ -39,6 +39,15 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | A-20 | Khoản vay bình quân 45 triệu đồng | Giả lập | Quy đổi pain point ra giá trị giải ngân |
 | A-21 | 20% hồ sơ có quyết định vi phạm rule loại trừ (khoảng 1.116 hồ sơ/tháng) | Giả lập, RK-Q02 | PP-06, decision table |
 | A-22 | Thời hạn và số lần thử: As-Is hủy hồ sơ nếu quá 5 ngày không bổ sung; To-Be cho thử lại eKYC 3 lần, đề nghị hết hạn sau 7 ngày, CIC hoặc chấm điểm quá thời gian chờ thì chuyển thẩm định, hệ thống tự gửi lại lệnh giải ngân 2 lần | Quyết định D-01 đến D-04 trong To-Be | BPMN, API spec |
+| A-23 | Điểm tín dụng thang 300–850, chia nhóm A ≥ 720, B 660–719, C 600–659, D 540–599, E < 540 | Giả lập, Rủi ro | Decision table D3 |
+| A-24 | Lãi suất năm cố định theo nhóm điểm: A 24%, B 30%, C 36%, D 42%, tính trên dư nợ giảm dần; chưa đối chiếu quy định về lãi suất | Giả lập, Rủi ro | Decision table D3, D4 |
+| A-25 | Hạn mức là mức nhỏ nhất giữa: số tiền giữ DTI sau vay ≤ 50%; hệ số thu nhập (A 10, B 8, C 6, D 4); room 100 triệu. Nghĩa vụ ở tổ chức tín dụng khác ước bằng 5% dư nợ CIC | Giả lập, Rủi ro | Decision table D4 |
+| A-26 | Thu nhập do khách tự khai, không yêu cầu chứng từ với hồ sơ tự động duyệt; thẩm định viên xác minh thu nhập ở hồ sơ chuyển thẩm định | Giả lập, Rủi ro | Decision table, F-01 |
+| A-27 | CIC Cảnh báo khi có nợ nhóm 2 hiện tại, hoặc dư nợ tại từ 4 tổ chức tín dụng, hoặc từng có nợ nhóm 3–5 trong 36 tháng | Giả lập, Rủi ro | Decision table D2 |
+| A-28 | Tự động duyệt chỉ khi DTI sau vay ≤ 40%; từ 40% đến 50% chuyển thẩm định | Giả lập, Rủi ro | Decision table D5 |
+| A-29 | Quản lý Rủi ro quyết định cuối cùng về rule và ngưỡng; Kinh doanh được đề xuất và tham vấn | Thực tiễn quản trị rủi ro phổ biến, xem Q-10 | BR-GEN-04 |
+| A-30 | Khách bị từ chối được nộp lại sau 30 ngày | Giả lập, Rủi ro | BR-EL-04, D1 |
+| A-31 | Phân bổ 5.580 hồ sơ có quyết định: 20% KO, 14% RJ, 40% chuyển thẩm định, 26% tự động duyệt; thẩm định viên duyệt 47,5% hồ sơ được chuyển | Suy ra từ A-04, A-21, KPI-05 | Decision table mục 11, dữ liệu giả |
 
 ## 3. Câu hỏi mở
 
@@ -59,11 +68,11 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 
 | Mã | Câu hỏi | Cần xác nhận | Ảnh hưởng | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| Q-08 | Ngưỡng điểm cụ thể cho ba nhánh tự động duyệt, chuyển thẩm định, tự động từ chối là bao nhiêu? | Rủi ro | F-06, KPI-05 | Mở | Sẽ đặt ngưỡng giả định khi làm decision table. |
-| Q-09 | Hạn mức và lãi suất được tính từ điểm, thu nhập và nghĩa vụ nợ hiện có như thế nào? Có giới hạn tỷ lệ nợ trên thu nhập (DTI) không? | Rủi ro | F-08, decision table | Mở | |
-| Q-10 | Khi Rủi ro và Kinh doanh bất đồng về thay đổi rule, ai là người quyết định cuối cùng? | Sponsor | RACI, F-16 | Mở | |
-| Q-13 | Thẩm định viên có được duyệt khác với kết quả rule (override) không? Nếu có thì cần cấp nào phê duyệt và lưu lý do ra sao? | Rủi ro | F-07 | Mở | |
-| Q-14 | Khách hàng bị từ chối được nộp lại sau bao lâu? | Rủi ro | F-01, decision table | Mở | |
+| Q-08 | Ngưỡng điểm cụ thể cho ba nhánh tự động duyệt, chuyển thẩm định, tự động từ chối là bao nhiêu? | Rủi ro | F-06, KPI-05 | Có giả định | A-23, A-28; bảng D3, D5 trong Decision Table. |
+| Q-09 | Hạn mức và lãi suất được tính từ điểm, thu nhập và nghĩa vụ nợ hiện có như thế nào? Có giới hạn tỷ lệ nợ trên thu nhập (DTI) không? | Rủi ro | F-08, decision table | Có giả định | A-24, A-25; bảng D4. Trần DTI sau vay 50%. |
+| Q-10 | Khi Rủi ro và Kinh doanh bất đồng về thay đổi rule, ai là người quyết định cuối cùng? | Sponsor | RACI, F-16 | Có giả định | A-29. |
+| Q-13 | Thẩm định viên có được duyệt khác với kết quả rule (override) không? Nếu có thì cần cấp nào phê duyệt và lưu lý do ra sao? | Rủi ro | F-07 | Có giả định | Được duyệt hoặc từ chối hồ sơ chuyển thẩm định trong hạn mức, không đảo hồ sơ tự động từ chối, bắt buộc mã lý do; hồ sơ trùng lặp cần người thứ hai (BR-CR-06 đến BR-CR-09). |
+| Q-14 | Khách hàng bị từ chối được nộp lại sau bao lâu? | Rủi ro | F-01, decision table | Có giả định | A-30. |
 
 ### 3.3. Vận hành và tích hợp
 
