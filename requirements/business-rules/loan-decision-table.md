@@ -157,10 +157,21 @@ Thứ tự có chủ ý:
 | Được | Không được |
 | --- | --- |
 | Duyệt hoặc từ chối hồ sơ chuyển thẩm định | Xem hoặc đảo kết quả của hồ sơ KO, RJ |
-| Duyệt số tiền nhỏ hơn hoặc bằng hạn mức D4, rút ngắn kỳ hạn | Duyệt vượt hạn mức hoặc vượt giới hạn 100 triệu dư nợ |
+| Duyệt số tiền nhỏ hơn hoặc bằng hạn mức D4 và số khách đề nghị, rút ngắn kỳ hạn | Duyệt vượt hạn mức, vượt số khách đề nghị (A-43) hoặc vượt giới hạn 100 triệu dư nợ |
 | Ở RF-07, cho chạy lại tra CIC và chấm điểm | Thay đổi lãi suất hay nhóm điểm |
 
-Mỗi quyết định thủ công phải chọn một mã lý do từ danh mục. Duyệt hồ sơ có RF-01 cần thêm một thẩm định viên thứ hai phê duyệt, vì đây là dấu hiệu gian lận. Chi tiết tại BR-CR-06 đến BR-CR-09 trong catalog.
+Mỗi quyết định thủ công phải chọn một mã lý do từ danh mục dưới đây (A-40). Duyệt hồ sơ có RF-01 cần thêm một thẩm định viên thứ hai phê duyệt, vì đây là dấu hiệu gian lận. Chi tiết tại BR-CR-06 đến BR-CR-09 trong catalog.
+
+| Mã | Quyết định | Lý do |
+| --- | --- | --- |
+| MA-01 | Duyệt | Đã xem lý do chuyển, hồ sơ đủ điều kiện |
+| MA-02 | Duyệt | Duyệt thấp hơn đề nghị để phù hợp khả năng trả nợ |
+| MA-03 | Duyệt | Đã xác minh dấu hiệu trùng lặp là hợp lệ |
+| MA-04 | Duyệt | Nợ cần chú ý hoặc thiếu lịch sử đã được giải thích hợp lý |
+| MR-01 | Từ chối | Nghi ngờ gian lận hoặc mạo danh |
+| MR-02 | Từ chối | Khả năng trả nợ không đủ |
+| MR-03 | Từ chối | Lịch sử tín dụng chưa đủ tin cậy |
+| MR-04 | Từ chối | Thông tin hồ sơ không nhất quán |
 
 ## 10. Quản trị bộ rule
 

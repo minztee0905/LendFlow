@@ -126,7 +126,7 @@ export async function limitQuote(id: string, term: number, amount: number) {
   };
 }
 
-/** BR-CR-07: không vượt hạn mức D4; PF-10: không vượt số khách đề nghị, như D4 lấy min(đề nghị, hạn mức). */
+/** BR-CR-07: không vượt hạn mức D4; A-43: không vượt số khách đề nghị, như D4 lấy min(đề nghị, hạn mức). */
 function amountError(a: AppRow, creditLimit: number, amount: number) {
   if (!Number.isInteger(amount) || amount < RS_1_0.minLoanAmount) return "Tối thiểu 10.000.000 đ";
   if (amount > creditLimit) return `Vượt hạn mức ${creditLimit.toLocaleString("vi-VN")} đ`;

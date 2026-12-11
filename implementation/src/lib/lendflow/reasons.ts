@@ -1,4 +1,4 @@
-// Danh mục dùng ở web nội bộ. Mã lý do quyết định thủ công là đề xuất PF-07 (BR-CR-09).
+// Danh mục dùng ở web nội bộ. Mã lý do quyết định thủ công theo A-40 (BR-CR-09).
 
 export const REFER_REASONS: Record<string, string> = {
   "RF-01": "Trùng thiết bị hoặc số điện thoại",
