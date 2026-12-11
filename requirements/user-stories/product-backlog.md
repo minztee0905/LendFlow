@@ -140,7 +140,7 @@ Sau sprint 3 có MVP: toàn bộ story Must. Prototype ở giai đoạn 7 dựng
 | --- | --- | --- | --- | --- |
 | AC-1 | An đã đồng ý ở US-03 | An đọc chip và chụp khuôn mặt hợp lệ | LendFlow lấy kết quả từ server nhà cung cấp, không dùng kết quả do ứng dụng gửi; trạng thái PASSED | INT-01, D-06 |
 | AC-2 | eKYC của An PASSED | Hồ sơ được cập nhật | Họ tên, ngày sinh, số CCCD lấy từ chip, An không sửa được; mã bằng chứng eKYC được lưu | C-01, C-08 |
-| AC-3 | Số CCCD đọc từ chip đã có một hồ sơ đang xử lý | eKYC PASSED | Không tạo hồ sơ thứ hai; An được dẫn đến hồ sơ hiện có | BR-EL-02 |
+| AC-3 | Số CCCD đọc từ chip đã có một hồ sơ đang xử lý | eKYC PASSED | Hồ sơ mới chuyển Bỏ ngang, không tính là bị từ chối; An thấy "Bạn đang có hồ sơ khác" và được dẫn đến hồ sơ hiện có | BR-EL-02, A-39 |
 | AC-4 | CCCD của An đã hết hạn | eKYC hoàn tất | Kết quả FAILED với lý do `ID_EXPIRED`; An được hướng dẫn dùng CCCD còn hạn | INT-01 |
 | AC-5 | Nhà cung cấp eKYC không phản hồi sau 2 lần thử lại | LendFlow lấy kết quả | An được báo thử lại sau; lần này không tính là một lần không đạt | D-07 |
 
