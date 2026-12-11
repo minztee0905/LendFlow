@@ -40,7 +40,7 @@ Chưa vẽ: nhật ký kiểm toán (US-25), quản trị bộ rule (US-26), mà
 
 ### Mẫu thông báo
 
-Khách chỉ nhận thông báo theo các mẫu dưới đây (BR-GEN-03, A-38), gửi qua ứng dụng và SMS (INT-08).
+Khách chỉ nhận thông báo theo các mẫu dưới đây (BR-GEN-03, A-38, A-41), gửi qua ứng dụng và SMS (INT-08).
 
 | Mã | Khi nào | Nội dung |
 | --- | --- | --- |
@@ -53,6 +53,7 @@ Khách chỉ nhận thông báo theo các mẫu dưới đây (BR-GEN-03, A-38),
 | TB-07 | Đã giải ngân | Tiền đã được chuyển vào tài khoản của bạn. |
 | TB-08 | Gửi OTP đồng ý tra CIC | Mã OTP của bạn là {otp}. |
 | TB-09 | Giải ngân chậm | Việc chuyển tiền đang chậm hơn dự kiến, Lumen đang xử lý. |
+| TB-10 | Vận hành hủy khoản vay (US-23 AC-3) | Lumen chưa chuyển được tiền nên khoản vay đã được hủy, bạn không phải trả khoản nào. Lumen sẽ liên hệ bạn. |
 
 ## 4. Web nội bộ
 

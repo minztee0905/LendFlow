@@ -56,6 +56,10 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | A-37 | Có cổng SMS (INT-08) gửi OTP đồng ý tra CIC và thông báo SMS; OTP ký hợp đồng do nhà cung cấp ký điện tử gửi | Prototype, PF-04 | Tổng quan tích hợp, US-08 |
 | A-38 | Thông báo gửi khách dùng 9 mẫu TB-01 đến TB-09 | Prototype, PF-05 | Đặc tả màn hình mục 3, BR-GEN-03 |
 | A-39 | Hồ sơ thứ hai của cùng khách, phát hiện sau eKYC, chuyển Bỏ ngang và không tính là bị từ chối | Prototype, PF-06 | US-04 AC-3, BR-EL-02, BR-EL-04 |
+| A-40 | Danh mục mã lý do quyết định thủ công gồm MA-01 đến MA-04 (duyệt) và MR-01 đến MR-04 (từ chối), do Rủi ro quản lý | Prototype, PF-07 | Decision table mục 9, BR-CR-09 |
+| A-41 | Khách được báo bằng mẫu TB-10 khi Vận hành hủy khoản vay không giải ngân được | Prototype, PF-08 | Đặc tả màn hình mục 3, US-23 AC-3 |
+| A-42 | Lệnh chi do Vận hành gửi lại được đánh số tiếp; từ lệnh thứ 3 trở đi, lỗi nào cũng chuyển Vận hành | Prototype, PF-09 | BR-DB-04, D-08 |
+| A-43 | Số tiền thẩm định viên duyệt không vượt hạn mức D4 và không vượt số khách đề nghị | Prototype, PF-10 | BR-CR-07, decision table mục 9 |
 
 ## 3. Câu hỏi mở
 

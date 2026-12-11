@@ -59,7 +59,7 @@ Catalog không chứa cơ chế kỹ thuật như timeout, idempotency key hay �
 | BR-CR-04 | CIC hoặc dịch vụ chấm điểm không phản hồi trong thời gian chờ thì hồ sơ được chuyển thẩm định (RF-07), không tự động từ chối. | Điều kiện kích hoạt | D-03 |
 | BR-CR-05 | Kết quả CIC dùng được trong 7 ngày kể từ lần tra. Quá hạn thì phải tra lại trước khi ra quyết định. | Ràng buộc | Q-03 |
 | BR-CR-06 | Thẩm định viên chỉ nhận hồ sơ Chuyển thẩm định; không được xem để xử lý hay đảo kết quả của hồ sơ đã tự động từ chối. | Phân quyền | Q-13 |
-| BR-CR-07 | Thẩm định viên được duyệt số tiền nhỏ hơn hoặc bằng hạn mức D4, được rút ngắn kỳ hạn; không được vượt hạn mức, không được đổi lãi suất hay nhóm điểm. | Phân quyền | Q-13, C-04 |
+| BR-CR-07 | Thẩm định viên được duyệt số tiền nhỏ hơn hoặc bằng hạn mức D4 và số khách đề nghị, được rút ngắn kỳ hạn; không được vượt hạn mức, không được đổi lãi suất hay nhóm điểm. | Phân quyền | Q-13, C-04, A-43 |
 | BR-CR-08 | Duyệt hồ sơ có RF-01 cần thêm phê duyệt của một thẩm định viên khác. | Phân quyền | Q-13, REQ-06 |
 | BR-CR-09 | Mỗi quyết định thủ công phải chọn một mã lý do trong danh mục do Rủi ro quản lý. | Ràng buộc | C-09 |
 
@@ -89,4 +89,4 @@ Catalog không chứa cơ chế kỹ thuật như timeout, idempotency key hay �
 | BR-DB-01 | Chỉ gửi lệnh giải ngân khi hợp đồng đã ký và khoản vay đã được tạo thành công trên core banking. | Ràng buộc | T-15, T-16 |
 | BR-DB-02 | Số tiền giải ngân bằng số tiền trên hợp đồng; mỗi hợp đồng chỉ được giải ngân một lần. | Ràng buộc | KPI-08 |
 | BR-DB-03 | Ngay trước khi tạo khoản vay, kiểm tra lại tổng dư nợ tại Lumen cộng số tiền vay không vượt 100 triệu đồng. | Ràng buộc | C-04 |
-| BR-DB-04 | Lệnh giải ngân lỗi tạm thời được hệ thống tự gửi lại tối đa 2 lần; lỗi vĩnh viễn hoặc vẫn lỗi sau 2 lần thì chuyển Vận hành. Lệnh chưa rõ kết quả thì tra trạng thái, không gửi lệnh mới. | Điều kiện kích hoạt | D-04, D-08 |
+| BR-DB-04 | Lệnh giải ngân lỗi tạm thời được hệ thống tự gửi lại tối đa 2 lần; lỗi vĩnh viễn hoặc vẫn lỗi sau 2 lần thì chuyển Vận hành. Lệnh chưa rõ kết quả thì tra trạng thái, không gửi lệnh mới. Lệnh do Vận hành gửi lại được đánh số tiếp; từ lệnh thứ 3 trở đi, lỗi nào cũng chuyển Vận hành. | Điều kiện kích hoạt | D-04, D-08, A-42 |
