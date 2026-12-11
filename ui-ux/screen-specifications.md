@@ -4,7 +4,7 @@
 
 **Doanh nghiệp:** Lumen Finance (giả định)
 
-**Thiết kế:** [Figma](https://www.figma.com/design/IkoKxhQtncACWrsXN3cewX)
+**Thiết kế:** [Figma](https://www.figma.com/design/vq5zAk5GWPfWkkmtPhHbyw)
 
 ---
 
