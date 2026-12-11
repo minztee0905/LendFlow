@@ -19,6 +19,7 @@ SRS này gom những yêu cầu chưa nằm ở tài liệu khác: vai trò và 
 | Quy tắc nghiệp vụ, ngưỡng | [Business Rules Catalog](../business-rules/business-rules-catalog.md), [Decision Table](../business-rules/loan-decision-table.md) |
 | Giao tiếp bên ngoài | [Tổng quan tích hợp](../integration/integration-overview.md), [API spec](../integration/api-spec.md) |
 | Dữ liệu | [ERD](../../data-models/erd.md) |
+| Màn hình | [Đặc tả màn hình](../../ui-ux/screen-specifications.md) |
 | Ràng buộc pháp lý | C-01 đến C-09 trong [Bối cảnh pháp lý](../../discovery/regulatory-context.md) |
 
 ## 2. Vai trò và phân quyền
