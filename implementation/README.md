@@ -18,6 +18,17 @@ npm run dev       # mở http://localhost:3000
 
 Trang chủ liệt kê 10 khách mẫu, mỗi người ứng với một ca kiểm thử. Ở bước định danh (SCR-03) chọn khách mẫu và kết quả quét trong khung "Giả lập". Mã OTP thử là 123456.
 
+Web nội bộ ở `/noi-bo`: chọn một nhân viên mẫu để đăng nhập.
+
+| Nhân viên | Vai trò | Thử gì |
+| --- | --- | --- |
+| Phạm Thu Hà | Thẩm định viên | Nhận hồ sơ, duyệt trong hạn mức, từ chối, chạy lại CIC cho hồ sơ RF-07 |
+| Đỗ Quang Huy | Thẩm định viên | Mở hồ sơ Hà đang giữ (chỉ xem); phê duyệt thứ hai cho hồ sơ RF-01 |
+| Võ Thanh Tùng | Vận hành giải ngân | Thử lại tạo khoản vay, gửi lệnh chi tới tài khoản mới, hủy khoản vay |
+| Hoàng Thị Lan | Quản lý Rủi ro | Xem hàng đợi và hồ sơ, không thao tác |
+
+Hồ sơ RF-01: nộp hai hồ sơ của hai khách khác nhau trên cùng một trình duyệt (cùng mã thiết bị). Khoản giải ngân lỗi: trên SCR-12 đặt công tắc "Cổng giải ngân" hoặc "Core banking" rồi cho một khách ký hợp đồng. Tài khoản mẫu của khách mở được ở mọi ngân hàng, nên Vận hành có thể nhập lại cùng số tài khoản ở ngân hàng khác.
+
 ## Hệ thống giả lập
 
 Bảy hệ thống bên ngoài chạy ngay trong ứng dụng, dưới đường dẫn `/sandbox`, đúng đường dẫn và trường dữ liệu của API spec. LendFlow gọi chúng qua HTTP với thời gian chờ và số lần thử lại theo bảng D-07, nên lỗi và thử lại diễn ra như với hệ thống thật. Cổng giải ngân trả kết quả qua webhook có chữ ký HMAC.
@@ -35,4 +46,7 @@ Bảy hệ thống bên ngoài chạy ngay trong ứng dụng, dưới đường
 | Bước hệ thống tự chạy | [src/lib/lendflow/pipeline.ts](src/lib/lendflow/pipeline.ts) | BPMN To-Be T-05, T-09, T-15 đến T-17 |
 | Gọi tích hợp | [src/lib/integrations/](src/lib/integrations/) | [API spec](../requirements/integration/api-spec.md), integration-overview mục 5 |
 | Hệ thống giả lập | [src/app/sandbox/](src/app/sandbox/), [src/lib/sandbox/](src/lib/sandbox/) | API spec |
+| Thẩm định thủ công | [src/lib/lendflow/underwriting.ts](src/lib/lendflow/underwriting.ts) | US-12 đến US-15, BR-CR-06 đến BR-CR-09 |
+| Xử lý giải ngân lỗi | [src/lib/lendflow/operations.ts](src/lib/lendflow/operations.ts) | US-23, D-08, D-11 |
 | Màn hình SCR-01 đến SCR-09 | [src/app/khach-hang/](src/app/khach-hang/) | [Đặc tả màn hình](../ui-ux/screen-specifications.md) |
+| Màn hình SCR-10 đến SCR-12 | [src/app/noi-bo/](src/app/noi-bo/) | Đặc tả màn hình mục 4 |

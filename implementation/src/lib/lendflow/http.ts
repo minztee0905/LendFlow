@@ -19,3 +19,15 @@ export function handle(fn: () => Promise<unknown>) {
     },
   );
 }
+
+export type StaffRole = "UNDERWRITER" | "OPERATIONS" | "RISK_MANAGER";
+export interface Staff { id: number; full_name: string; role: StaffRole }
+
+/** Nhân viên đăng nhập giả lập: mã nhân viên gửi trong header, chỉ vai trò được phép mới vào được (SRS mục 2). */
+export async function staffFrom(req: Request, ...roles: StaffRole[]): Promise<Staff> {
+  const id = Number(req.headers.get("x-staff-id"));
+  const s = id ? await one<Staff>(pool, "SELECT id, full_name, role FROM staff_user WHERE id = $1 AND active", [id]) : null;
+  if (!s) throw new UserError("Chưa đăng nhập");
+  if (!roles.includes(s.role)) throw new UserError("Vai trò của bạn không có quyền này");
+  return s;
+}

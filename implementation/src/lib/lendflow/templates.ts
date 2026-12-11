@@ -9,6 +9,7 @@ export const TEMPLATES = {
   "TB-07": "Tiền đã được chuyển vào tài khoản của bạn.",
   "TB-08": "Mã OTP của bạn là {otp}.",
   "TB-09": "Việc chuyển tiền đang chậm hơn dự kiến, Lumen đang xử lý.",
+  "TB-10": "Lumen chưa chuyển được tiền nên khoản vay đã được hủy, bạn không phải trả khoản nào. Lumen sẽ liên hệ bạn.",
 } as const;
 
 export type TemplateCode = keyof typeof TEMPLATES;

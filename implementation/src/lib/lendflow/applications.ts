@@ -266,6 +266,13 @@ export async function acceptOffer(id: string, amount: number, term: number) {
 
 export async function verifyAccount(id: string, bankCode: string, accountNumber: string) {
   const a = await mustLoad(id, "OFFERED");
+  const r = await checkAccount(a, bankCode, accountNumber, customer(a));
+  return { accountName: r.accountName };
+}
+
+/** Xác minh tài khoản nhận tiền theo BR-SG-01, BR-SG-02 và lưu kết quả. Dùng ở SCR-07 và khi Vận hành đổi tài khoản (US-23 AC-2). */
+export async function checkAccount(a: AppRow, bankCode: string, accountNumber: string, actor: Actor) {
+  const id = a.id;
   if (!/^\d{6,19}$/.test(accountNumber ?? "")) throw new UserError("Số tài khoản không hợp lệ", "accountNumber");
   let r;
   try {
@@ -289,12 +296,13 @@ export async function verifyAccount(id: string, bankCode: string, accountNumber:
   )
     reason = "USED_BY_OTHER_CUSTOMER"; // BR-SG-02
 
-  await pool.query(
+  const row = await one<{ id: number }>(
+    pool,
     `INSERT INTO disbursement_account (application_id, bank_code, account_number, account_name, status, rejection_reason)
-     VALUES ($1,$2,$3,$4,$5,$6)`,
+     VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
     [id, bankCode, accountNumber, r.accountName, reason ? "REJECTED" : "VERIFIED", reason],
   );
-  await audit(pool, id, customer(a), reason ? "ACCOUNT_REJECTED" : "ACCOUNT_VERIFIED", { bankCode, account: "••••" + accountNumber.slice(-4), reason });
+  await audit(pool, id, actor, reason ? "ACCOUNT_REJECTED" : "ACCOUNT_VERIFIED", { bankCode, account: "••••" + accountNumber.slice(-4), reason });
   const messages: Record<string, string> = {
     ACCOUNT_NOT_FOUND: "Không tìm thấy tài khoản này",
     ACCOUNT_CLOSED: "Tài khoản đã đóng, hãy dùng tài khoản khác",
@@ -302,7 +310,7 @@ export async function verifyAccount(id: string, bankCode: string, accountNumber:
     USED_BY_OTHER_CUSTOMER: "Tài khoản này không dùng được, hãy nhập tài khoản khác",
   };
   if (reason) throw new UserError(messages[reason], "accountNumber");
-  return { accountName: r.accountName };
+  return { accountId: row!.id, accountName: r.accountName! };
 }
 
 // ---------- SCR-08 (US-19)

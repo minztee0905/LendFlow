@@ -196,9 +196,11 @@ export async function latestExposure(db: Db, id: string) {
     db, "SELECT * FROM exposure_snapshot WHERE application_id = $1 ORDER BY id DESC LIMIT 1", [id]);
 }
 
-export async function runDecision(id: string) {
-  const a = await loadApp(pool, id);
-  if (!a || a.status !== "UNDER_DECISION") return;
+type Evaluation = Awaited<ReturnType<typeof evaluate>>;
+
+/** D2 đến D5: tra CIC, chấm điểm, chạy decision table. Không ghi quyết định. */
+async function evaluate(a: AppRow) {
+  const id = a.id;
   const snap = (await latestExposure(pool, id))!;
   const lumen: LumenExposure = {
     outstandingBalance: snap.outstanding_balance,
@@ -232,38 +234,67 @@ export async function runDecision(id: string) {
 
   const duplicate = await one(pool, "SELECT 1 FROM duplicate_flag WHERE application_id = $1 LIMIT 1", [id]);
   const result = decide({ application: toApplication(a), lumen, duplicateFlag: !!duplicate, cic: cicReport, score: scoreRow?.score ?? null }, RS_1_0);
+  return { snap, cicRow, scoreRow, result };
+}
+
+/** Ghi quyết định tự động và chuyển trạng thái. Hồ sơ đang ở UNDER_DECISION, hoặc REFERRED khi thẩm định viên chạy lại (US-15). */
+async function recordAutomated(c: Db, a: AppRow, ev: Evaluation, actor: Actor) {
+  const { snap, cicRow, scoreRow, result } = ev;
+  const id = a.id;
   const outcome = { AUTO_APPROVE: "AUTO_APPROVED", AUTO_REJECT: "AUTO_REJECTED", REFER: "REFERRED" }[result.outcome];
   const L = result.limit;
+  const rerun = a.status === "REFERRED";
+  const d = await one<{ id: number }>(
+    c,
+    `INSERT INTO credit_decision (application_id, ruleset_version_id, stage, outcome, exposure_snapshot_id, cic_report_id,
+       credit_score_id, credit_limit, approved_amount, approved_term, annual_rate, dti_now, dti_after)
+     VALUES ($1,$2,'AUTOMATED',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+    [id, await activeRulesetId(c), outcome, snap.id, cicRow?.id ?? null, scoreRow?.id ?? null,
+     L?.creditLimit ?? null, L?.approvedAmount ?? null, L ? a.term_months : null, L?.annualRate ?? null,
+     result.dtiNow, L?.dtiAfter ?? null],
+  );
+  await saveHits(c, d!.id, [result.decisiveCode, ...result.referReasons]);
+  const closeTask = () => c.query("UPDATE underwriting_task SET status = 'CLOSED', closed_at = now() WHERE application_id = $1", [id]);
 
-  await tx(async (c) => {
-    const d = await one<{ id: number }>(
-      c,
-      `INSERT INTO credit_decision (application_id, ruleset_version_id, stage, outcome, exposure_snapshot_id, cic_report_id,
-         credit_score_id, credit_limit, approved_amount, approved_term, annual_rate, dti_now, dti_after)
-       VALUES ($1,$2,'AUTOMATED',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
-      [id, await activeRulesetId(c), outcome, snap.id, cicRow?.id ?? null, scoreRow?.id ?? null,
-       L?.creditLimit ?? null, L?.approvedAmount ?? null, L ? a.term_months : null, L?.annualRate ?? null,
-       result.dtiNow, L?.dtiAfter ?? null],
+  if (result.outcome === "AUTO_APPROVE") {
+    await c.query(
+      `INSERT INTO offer (application_id, decision_id, approved_amount, approved_term, annual_rate, status, expires_at)
+       VALUES ($1,$2,$3,$4,$5,'ACTIVE',$6)`,
+      [id, d!.id, L!.approvedAmount, a.term_months, L!.annualRate, addDays(new Date(), 7)],
     );
-    await saveHits(c, d!.id, [result.decisiveCode, ...result.referReasons]);
+    if (rerun) await closeTask();
+    await transition(c, id, "OFFERED", actor, "AUTO_APPROVED", { rule: result.decisiveCode });
+    await notify(c, id, "TB-04");
+  } else if (result.outcome === "AUTO_REJECT") {
+    if (rerun) await closeTask();
+    await transition(c, id, "REJECTED", actor, "AUTO_REJECTED", { rule: result.decisiveCode });
+    await notify(c, id, "TB-03");
+  } else if (rerun) {
+    // US-15 AC-1: vẫn chuyển thẩm định thì ở lại với thẩm định viên, kèm lý do mới.
+    await audit(c, id, actor, "RERUN_REFERRED", { rules: result.referReasons });
+  } else {
+    await c.query("INSERT INTO underwriting_task (application_id, status) VALUES ($1,'OPEN')", [id]);
+    await transition(c, id, "REFERRED", actor, "REFERRED", { rules: result.referReasons });
+    await notify(c, id, "TB-05");
+  }
+}
 
-    if (result.outcome === "AUTO_APPROVE") {
-      await c.query(
-        `INSERT INTO offer (application_id, decision_id, approved_amount, approved_term, annual_rate, status, expires_at)
-         VALUES ($1,$2,$3,$4,$5,'ACTIVE',$6)`,
-        [id, d!.id, L!.approvedAmount, a.term_months, L!.annualRate, addDays(new Date(), 7)],
-      );
-      await transition(c, id, "OFFERED", SYSTEM, "AUTO_APPROVED", { rule: result.decisiveCode });
-      await notify(c, id, "TB-04");
-    } else if (result.outcome === "AUTO_REJECT") {
-      await transition(c, id, "REJECTED", SYSTEM, "AUTO_REJECTED", { rule: result.decisiveCode });
-      await notify(c, id, "TB-03");
-    } else {
-      await c.query("INSERT INTO underwriting_task (application_id, status) VALUES ($1,'OPEN')", [id]);
-      await transition(c, id, "REFERRED", SYSTEM, "REFERRED", { rules: result.referReasons });
-      await notify(c, id, "TB-05");
-    }
-  });
+export async function runDecision(id: string) {
+  const a = await loadApp(pool, id);
+  if (!a || a.status !== "UNDER_DECISION") return;
+  const ev = await evaluate(a);
+  await tx((c) => recordAutomated(c, a, ev, SYSTEM));
+}
+
+/** US-15: thẩm định viên chạy lại tra CIC và chấm điểm cho hồ sơ RF-07. Trả kết quả mới; vẫn thiếu dữ liệu thì trả null. */
+export async function rerunDecision(a: AppRow, actor: Actor) {
+  const ev = await evaluate(a);
+  if (ev.result.referReasons.includes("RF-07")) {
+    await audit(pool, a.id, actor, "RERUN_FAILED", { cic: !!ev.cicRow, score: !!ev.scoreRow });
+    return null;
+  }
+  await tx((c) => recordAutomated(c, a, ev, actor));
+  return ev.result;
 }
 
 // ---------- T-15 đến T-17: tạo khoản vay và giải ngân
@@ -298,8 +329,16 @@ async function toException(id: string, action: string, details: Record<string, u
 
 export async function runDisbursement(id: string) {
   const a = await loadApp(pool, id);
-  const k = await loadContract(pool, id);
-  if (!a || !k || a.status !== "SIGNED") return;
+  if (a?.status === "SIGNED") await createLoanAndPay(a);
+}
+
+/**
+ * T-16 rồi T-17. Gọi sau khi ký (SIGNED) hoặc khi Vận hành bấm Thử lại (đã chuyển về DISBURSING, US-23 AC-5).
+ * Khóa idempotency tạo khoản vay là mã hợp đồng, nên thử lại không tạo khoản vay thứ hai (Q-17).
+ */
+export async function createLoanAndPay(a: AppRow) {
+  const id = a.id;
+  const k = (await loadContract(pool, id))!;
 
   // BR-DB-03: kiểm tra lại tổng dư nợ ngay trước khi tạo khoản vay.
   try {
@@ -330,27 +369,31 @@ export async function runDisbursement(id: string) {
       "INSERT INTO loan (contract_id, core_loan_id, status) VALUES ($1,$2,'PENDING_DISBURSEMENT') ON CONFLICT (contract_id) DO NOTHING",
       [k.id, loanId],
     );
-    await transition(c, id, "DISBURSING", SYSTEM, "LOAN_CREATED", { coreLoanId: loanId });
+    if (a.status === "SIGNED") await transition(c, id, "DISBURSING", SYSTEM, "LOAN_CREATED", { coreLoanId: loanId });
+    else await audit(c, id, SYSTEM, "LOAN_CREATED", { coreLoanId: loanId });
   });
-  await sendPayout(id, 1);
+  await sendPayout(id, 1, k.disbursement_account_id);
 }
 
-async function sendPayout(id: string, attemptNo: number) {
+/** Gửi lệnh chi số attemptNo tới tài khoản accountId (lệnh tự gửi lại dùng tài khoản của lệnh trước; Vận hành có thể đổi tài khoản). */
+export async function sendPayout(id: string, attemptNo: number, accountId: number) {
   const k = (await loadContract(pool, id))!;
+  const acc = (await one<{ bank_code: string; account_number: string; account_name: string }>(
+    pool, "SELECT bank_code, account_number, account_name FROM disbursement_account WHERE id = $1", [accountId]))!;
   const loan = (await one<{ core_loan_id: string }>(pool, "SELECT core_loan_id FROM loan WHERE contract_id = $1", [k.id]))!;
   const payoutId = `${k.id}-${attemptNo}`;
   await pool.query(
     `INSERT INTO payout (id, contract_id, attempt_no, amount, disbursement_account_id, status)
      VALUES ($1,$2,$3,$4,$5,'PROCESSING') ON CONFLICT (id) DO NOTHING`,
-    [payoutId, k.id, attemptNo, k.principal, k.disbursement_account_id],
+    [payoutId, k.id, attemptNo, k.principal, accountId],
   );
-  await audit(pool, id, SYSTEM, "PAYOUT_SENT", { payoutId, amount: k.principal });
+  await audit(pool, id, SYSTEM, "PAYOUT_SENT", { payoutId, amount: k.principal, account: "••••" + acc.account_number.slice(-4) });
   try {
     await payouts.send({
       payoutId,
       loanId: loan.core_loan_id,
       amount: k.principal, // BR-DB-02
-      beneficiary: { bankCode: k.bank_code, accountNumber: k.account_number, accountName: k.account_name },
+      beneficiary: { bankCode: acc.bank_code, accountNumber: acc.account_number, accountName: acc.account_name },
       narrative: `Giai ngan hop dong ${k.id}`,
     });
   } catch (e) {
@@ -368,9 +411,9 @@ async function sendPayout(id: string, attemptNo: number) {
 export async function applyPayoutResult(p: PayoutStatus) {
   if (p.status === "PROCESSING") return;
   const row = await tx(async (c) => {
-    const r = await one<{ contract_id: string; attempt_no: number; status: string; application_id: string; core_loan_id: string }>(
+    const r = await one<{ contract_id: string; attempt_no: number; status: string; disbursement_account_id: number; application_id: string; core_loan_id: string }>(
       c,
-      `SELECT p.contract_id, p.attempt_no, p.status, k.application_id, l.core_loan_id
+      `SELECT p.contract_id, p.attempt_no, p.status, p.disbursement_account_id, k.application_id, l.core_loan_id
          FROM payout p JOIN contract k ON k.id = p.contract_id JOIN loan l ON l.contract_id = k.id
         WHERE p.id = $1 FOR UPDATE OF p`,
       [p.payoutId],
@@ -397,9 +440,10 @@ export async function applyPayoutResult(p: PayoutStatus) {
   }
 
   // BR-DB-04: lỗi tạm thời thì tự gửi lại tối đa 2 lần, còn lại chuyển Vận hành.
+  // Lệnh Vận hành gửi lại cũng đánh số tiếp, nên từ lệnh thứ 3 trở đi lỗi là quay về Vận hành.
   if (p.retryable && row.attempt_no < MAX_PAYOUT_ATTEMPTS) {
     await audit(pool, id, SYSTEM, "PAYOUT_RETRY", { payoutId: p.payoutId, failureCode: p.failureCode });
-    await sendPayout(id, row.attempt_no + 1);
+    await sendPayout(id, row.attempt_no + 1, row.disbursement_account_id);
   } else {
     await toException(id, "PAYOUT_FAILED", { payoutId: p.payoutId, failureCode: p.failureCode });
   }
