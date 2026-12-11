@@ -4,7 +4,7 @@
 
 **Doanh nghiệp:** Lumen Finance (giả định)
 
-**Trạng thái:** Đề xuất. Chỉ tiêu phi chức năng ở mục 5 chờ duyệt.
+**Trạng thái:** Đã duyệt, gồm chỉ tiêu phi chức năng ở mục 5.
 
 ---
 

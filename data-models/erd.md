@@ -12,171 +12,23 @@ Mô hình dữ liệu của LendFlow cho luồng To-Be, ở mức thực thể v
 
 Dữ liệu của khoản vay sau giải ngân (lịch trả nợ, thu nợ) thuộc core banking, không lưu ở đây. Số tiền tính bằng đồng.
 
+Bản vẽ gốc là [lendflow-erd.drawio](lendflow-erd.drawio), mở bằng draw.io, gồm ba trang. Trên mỗi trang, bảng màu xanh thuộc nhóm đó, bảng màu xám thuộc nhóm khác và chỉ hiện khóa chính. Quan hệ tới staff_user chỉ vẽ ở trang 3 để hai trang đầu đỡ rối.
+
 ## 2. Hồ sơ và quyết định tín dụng
 
-```mermaid
-erDiagram
-  customer ||--o{ application : "nộp"
-  staff_user |o--o{ application : "giới thiệu"
-  application ||--o{ consent : "có"
-  application ||--o{ ekyc_attempt : "có"
-  application ||--o{ duplicate_flag : "có"
-  application ||--o{ exposure_snapshot : "có"
-  application ||--o{ cic_report : "có"
-  consent ||--o{ cic_report : "cho phép"
-  application ||--o{ credit_score : "có"
-  application ||--o{ credit_decision : "có"
-  ruleset_version ||--o{ credit_decision : "áp dụng"
-  exposure_snapshot |o--o{ credit_decision : "đầu vào"
-  cic_report |o--o{ credit_decision : "đầu vào"
-  credit_score |o--o{ credit_decision : "đầu vào"
-  credit_decision ||--|{ decision_rule_hit : "khớp"
-  staff_user |o--o{ credit_decision : "quyết định"
-  application ||--o| underwriting_task : "có"
-  staff_user |o--o{ underwriting_task : "xử lý"
-
-  customer {
-    serial id PK
-    char id_number UK "số CCCD"
-    text full_name
-    date date_of_birth
-  }
-  application {
-    text id PK "APP-000123"
-    int customer_id FK
-    bigint requested_amount
-    int term_months
-    bigint monthly_income
-    text status
-    timestamptz submitted_at
-  }
-  consent {
-    serial id PK
-    text consent_type "PERSONAL_DATA, BIOMETRIC, CIC"
-    text content_version
-    timestamptz consented_at
-  }
-  ekyc_attempt {
-    serial id PK
-    int attempt_no "1 đến 3"
-    text status
-    text evidence_id
-  }
-  cic_report {
-    serial id PK
-    text report_id UK
-    int consent_id FK
-    bool has_record
-    smallint worst_current_debt_group
-    bigint total_outstanding
-  }
-  credit_score {
-    serial id PK
-    smallint score
-    text model_version
-  }
-  credit_decision {
-    serial id PK
-    int ruleset_version_id FK
-    text stage
-    text outcome
-    bigint credit_limit
-    bigint approved_amount
-    int decided_by FK "trống nếu hệ thống"
-    text reason_code
-  }
-  decision_rule_hit {
-    int decision_id PK
-    text rule_code PK "KO, RJ, RF, AP"
-  }
-  ruleset_version {
-    serial id PK
-    text version UK "RS-1.0"
-    text status
-    int approved_by FK
-  }
-  underwriting_task {
-    serial id PK
-    int assignee_id FK
-    int first_approver_id FK
-    int second_approver_id FK
-  }
-```
+![ERD hồ sơ và quyết định tín dụng](lendflow-erd-1-ho-so-quyet-dinh.png)
 
 ## 3. Đề nghị, hợp đồng và giải ngân
 
-```mermaid
-erDiagram
-  application ||--o{ offer : "có"
-  credit_decision ||--o{ offer : "tạo"
-  application ||--o{ disbursement_account : "khai báo"
-  application ||--o| contract : "có"
-  offer ||--o| contract : "thành"
-  disbursement_account ||--o{ contract : "nhận tiền"
-  contract ||--o| loan : "tạo trên core"
-  contract ||--o{ payout : "chi"
-  application ||--o{ notification : "gửi"
-  application ||--o{ audit_log : "ghi"
+![ERD đề nghị, hợp đồng và giải ngân](lendflow-erd-2-de-nghi-hop-dong-giai-ngan.png)
 
-  offer {
-    serial id PK
-    bigint approved_amount
-    int approved_term
-    numeric annual_rate
-    bigint chosen_amount
-    timestamptz expires_at
-    text status
-  }
-  disbursement_account {
-    serial id PK
-    text bank_code
-    text account_number
-    text account_name
-    text status
-  }
-  contract {
-    text id PK "HD-000123"
-    bigint principal
-    text template_version
-    text document_hash
-    timestamptz signed_at
-    text otp_transaction_id
-    text status
-  }
-  loan {
-    serial id PK
-    text contract_id UK
-    text core_loan_id UK
-    text status
-  }
-  payout {
-    text id PK "HD-000123-1"
-    int attempt_no
-    bigint amount
-    text status
-    text failure_code
-  }
-  notification {
-    serial id PK
-    text channel
-    text template_code
-  }
-  audit_log {
-    bigserial id PK
-    text actor_type
-    text action
-    text from_status
-    text to_status
-    uuid request_id
-  }
-  webhook_event {
-    text event_id PK
-    text source
-    jsonb payload
-  }
-```
+## 4. Dùng chung
 
-## 4. Thực thể
+Người dùng nội bộ, audit log, thông báo và webhook.
+
+![ERD dùng chung](lendflow-erd-3-dung-chung.png)
+
+## 5. Thực thể
 
 | Thực thể | Ý nghĩa | Nguồn dữ liệu |
 | --- | --- | --- |
@@ -202,7 +54,7 @@ erDiagram
 | `audit_log` | Nhật ký kiểm toán, chỉ ghi thêm | NFR-09 |
 | `staff_user` | Nhân viên Lumen và vai trò | SRS mục 2 |
 
-## 5. Quy tắc được ràng buộc ở mức dữ liệu
+## 6. Quy tắc được ràng buộc ở mức dữ liệu
 
 | Quy tắc | Ràng buộc trong schema |
 | --- | --- |
