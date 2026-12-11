@@ -163,7 +163,7 @@ function Details({ v }: { v: CaseView }) {
   );
 }
 
-/** Mã lý do: một danh sách, chia nhóm Duyệt và Từ chối (BR-CR-09, PF-07). */
+/** Mã lý do: một danh sách, chia nhóm Duyệt và Từ chối (BR-CR-09, A-40). */
 function ReasonSelect({ v, value, onChange }: { v: CaseView; value: string; onChange: (v: string) => void }) {
   return (
     <label className="flex flex-col gap-1.5 text-sm">
@@ -292,12 +292,13 @@ function DecideForm({ v, act, id }: { v: CaseView; act: Act; id: string }) {
   }, [id, term, n, noLimit, can]);
 
   const rerun = async () => {
-    // Giả lập: đặt kết quả CIC cho lần chạy lại rồi trả công tắc về mặc định.
+    // Giả lập: đặt kết quả CIC cho lần chạy lại rồi trả công tắc về giá trị cũ (có thể đang bật ở /gia-lap).
     const set = (value: string | null) =>
       fetch("/sandbox/switches", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: "cic", value }) });
+    const before = ((await fetch("/sandbox/switches").then((r) => r.json())) as { key: string; value: string }[]).find((x) => x.key === "cic")?.value ?? null;
     await set(cic);
     await act.run("rerun");
-    await set(null);
+    await set(before);
   };
 
   const amountError = act.err?.field === "amount" ? act.err.message : quote?.error ?? null;

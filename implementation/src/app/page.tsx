@@ -20,6 +20,10 @@ export default function Home() {
           <p className="text-lg font-semibold">Web nội bộ</p>
           <p className="mt-1 text-sm text-white/80">SCR-10 đến SCR-12: thẩm định và giải ngân lỗi</p>
         </Link>
+        <Link href="/gia-lap" className="rounded-2xl border-2 border-dashed border-glow bg-white p-6 hover:bg-glow/5 sm:col-span-2">
+          <p className="text-lg font-semibold">Giả lập lỗi</p>
+          <p className="mt-1 text-sm text-ink/70">Bật lỗi cho eKYC, CIC, core banking, cổng giải ngân; tua thời gian; cách tạo EX-01 đến EX-08</p>
+        </Link>
       </div>
       <h2 className="mt-10 font-semibold">Khách hàng mẫu</h2>
       <p className="mt-1 text-sm text-ink/70">Chọn ở bước định danh (SCR-03). Mỗi khách ứng với một ca kiểm thử của decision table.</p>

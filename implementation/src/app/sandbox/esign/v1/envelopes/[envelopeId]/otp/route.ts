@@ -1,9 +1,10 @@
 // INT-05 Ký điện tử giả lập: POST /esign/v1/envelopes/{envelopeId}/otp
 import { pool } from "@/lib/db";
 import { DEMO_OTP, getEnvelope, maskPhone, OTP_MAX_PER_CONTRACT } from "@/lib/sandbox/esign";
-import { problem, rid } from "@/lib/sandbox/http";
+import { problem, rid, switchValue } from "@/lib/sandbox/http";
 
 export async function POST(_req: Request, { params }: { params: Promise<{ envelopeId: string }> }) {
+  if ((await switchValue("esign")) === "UNAVAILABLE") return problem(503, "ESIGN_UNAVAILABLE", "Nhà cung cấp ký điện tử không phản hồi", true);
   const e = await getEnvelope((await params).envelopeId);
   if (!e) return problem(404, "ENVELOPE_NOT_FOUND", "Không có hợp đồng");
   if (e.status === "SIGNED") return problem(422, "ALREADY_SIGNED", "Hợp đồng đã ký");

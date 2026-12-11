@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   const key = req.headers.get("idempotency-key");
   const b = await req.json().catch(() => null);
   if (!key || !b?.contractId) return problem(400, "INVALID_REQUEST", "Thiếu Idempotency-Key hoặc contractId");
-  if ((await switchValue("core")) === "UNAVAILABLE") return problem(503, "CORE_UNAVAILABLE", "Core banking không phản hồi", true);
+  if ((await switchValue("core-loan")) === "UNAVAILABLE") return problem(503, "CORE_UNAVAILABLE", "Core banking không phản hồi", true);
 
   const existing = await one<CoreLoan>(pool, "SELECT * FROM sandbox.core_loan WHERE idempotency_key = $1", [key]);
   if (existing) {
