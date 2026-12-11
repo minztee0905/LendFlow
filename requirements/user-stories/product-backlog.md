@@ -4,7 +4,7 @@
 
 **Doanh nghiệp:** Lumen Finance (giả định)
 
-**Trạng thái:** Đề xuất. Story point và kế hoạch sprint chờ duyệt.
+**Trạng thái:** Đã chốt kế hoạch sprint, story point, ưu tiên F-19 và cách xử lý US-15. Story point chưa thống nhất với nhóm phát triển.
 
 **Đầu vào:** [To-Be](../../process-models/to-be-process.md), [Decision Table](../business-rules/loan-decision-table.md), [Business Rules Catalog](../business-rules/business-rules-catalog.md), [API spec](../integration/api-spec.md), danh sách chức năng F-01 đến F-20 trong [Mục tiêu, KPI, phạm vi](../../discovery/business-goals-kpis-and-scope.md)
 
