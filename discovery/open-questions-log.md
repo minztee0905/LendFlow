@@ -48,6 +48,8 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | A-29 | Quản lý Rủi ro quyết định cuối cùng về rule và ngưỡng; Kinh doanh được đề xuất và tham vấn | Thực tiễn quản trị rủi ro phổ biến, xem Q-10 | BR-GEN-04 |
 | A-30 | Khách bị từ chối được nộp lại sau 30 ngày | Giả lập, Rủi ro | BR-EL-04, D1 |
 | A-31 | Phân bổ 5.580 hồ sơ có quyết định: 20% KO, 14% RJ, 40% chuyển thẩm định, 26% tự động duyệt; thẩm định viên duyệt 47,5% hồ sơ được chuyển | Suy ra từ A-04, A-21, KPI-05 | Decision table mục 11, dữ liệu giả |
+| A-32 | Sprint 2 tuần, năng lực nhóm phát triển khoảng 35 story point mỗi sprint | Giả lập, PO | Kế hoạch sprint trong Product Backlog |
+| A-33 | Hồ sơ nháp không có thao tác trong 30 ngày thì bị xóa | Giả lập; thời hạn lưu chính thức chờ Q-06 | US-02, US-08 |
 
 ## 3. Câu hỏi mở
 

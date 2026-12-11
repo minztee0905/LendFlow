@@ -15,3 +15,4 @@ Lumen duyệt vay thủ công: trung vị 3,5 ngày từ nộp hồ sơ đến g
 | Quy trình | [As-Is và pain point](process-models/as-is-and-pain-point-analysis.md) · [To-Be](process-models/to-be-process.md) · [BPMN As-Is](process-models/as-is/) · [BPMN To-Be](process-models/to-be/) |
 | Quy tắc nghiệp vụ | [Decision Table duyệt vay](requirements/business-rules/loan-decision-table.md) · [Business Rules Catalog](requirements/business-rules/business-rules-catalog.md) · [DMN](requirements/business-rules/loan-decision.dmn) |
 | Tích hợp | [Tổng quan tích hợp](requirements/integration/integration-overview.md) · [API spec](requirements/integration/api-spec.md) · [Sequence diagram](requirements/integration/sequence-diagrams.md) · [OpenAPI](requirements/integration/lendflow-integrations.openapi.yaml) |
+| Backlog | [Product Backlog](requirements/user-stories/product-backlog.md) |
