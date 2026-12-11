@@ -23,10 +23,10 @@ await db.query(readFileSync(join(here, "..", "db", "prototype.sql"), "utf8"));
 await db.query(`
   INSERT INTO staff_user (full_name, role) VALUES
     ('Phạm Thu Hà', 'UNDERWRITER'),
-    ('Lê Quang Minh', 'UNDERWRITER'),
+    ('Đỗ Quang Huy', 'UNDERWRITER'),
     ('Võ Thanh Tùng', 'OPERATIONS'),
-    ('Trần Ngọc Lan', 'RISK_MANAGER');
-  INSERT INTO staff_user (full_name, role, referral_code) VALUES ('Đỗ Minh Khoa', 'SALES', 'KHOA01');
+    ('Hoàng Thị Lan', 'RISK_MANAGER');
+  INSERT INTO staff_user (full_name, role, referral_code) VALUES ('Lê Minh Khoa', 'SALES', 'KHOA01');
 `);
 const dmn = readFileSync(join(root, "requirements", "business-rules", "loan-decision.dmn"), "utf8");
 await db.query(

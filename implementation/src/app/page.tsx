@@ -16,10 +16,10 @@ export default function Home() {
           <p className="text-lg font-semibold">Ứng dụng khách hàng</p>
           <p className="mt-1 text-sm text-white/80">SCR-01 đến SCR-09: nộp hồ sơ đến nhận tiền</p>
         </Link>
-        <div className="rounded-2xl border border-dashed border-ink/20 bg-white p-6 text-ink/60">
-          <p className="text-lg font-semibold text-ink/70">Web nội bộ</p>
-          <p className="mt-1 text-sm">SCR-10 đến SCR-12, làm ở bước 3</p>
-        </div>
+        <Link href="/noi-bo" className="rounded-2xl bg-ink p-6 text-white shadow-sm hover:opacity-95">
+          <p className="text-lg font-semibold">Web nội bộ</p>
+          <p className="mt-1 text-sm text-white/80">SCR-10 đến SCR-12: thẩm định và giải ngân lỗi</p>
+        </Link>
       </div>
       <h2 className="mt-10 font-semibold">Khách hàng mẫu</h2>
       <p className="mt-1 text-sm text-ink/70">Chọn ở bước định danh (SCR-03). Mỗi khách ứng với một ca kiểm thử của decision table.</p>

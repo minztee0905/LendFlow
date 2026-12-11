@@ -33,3 +33,28 @@ export async function api<T = unknown>(path: string, body?: unknown): Promise<T>
   if (!res.ok) throw new ApiError(data.error ?? "Có lỗi xảy ra", data.field, data);
   return data as T;
 }
+
+// Web nội bộ: nhân viên đăng nhập giả lập, mã nhân viên lưu trong trình duyệt.
+export interface StaffSession { id: number; fullName: string; role: "UNDERWRITER" | "OPERATIONS" | "RISK_MANAGER" }
+const STAFF_KEY = "lendflow.staff";
+
+export function loadStaff(): StaffSession | null {
+  const raw = typeof window === "undefined" ? null : localStorage.getItem(STAFF_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+export function saveStaff(s: StaffSession | null) {
+  if (s) localStorage.setItem(STAFF_KEY, JSON.stringify(s));
+  else localStorage.removeItem(STAFF_KEY);
+}
+
+export async function staffApi<T = unknown>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { "content-type": "application/json", "x-staff-id": String(loadStaff()?.id ?? "") },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new ApiError(data.error ?? "Có lỗi xảy ra", data.field, data);
+  return data as T;
+}
