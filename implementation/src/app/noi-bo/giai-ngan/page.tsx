@@ -74,10 +74,10 @@ function OpsPage() {
 
 const SWITCHES = [
   { key: "payout", label: "Cổng giải ngân", options: [["", "Bình thường"], ["BENEFICIARY_BANK_UNAVAILABLE", "Lỗi tạm thời"], ["ACCOUNT_CLOSED", "Tài khoản đóng"]] },
-  { key: "core", label: "Core banking", options: [["", "Bình thường"], ["UNAVAILABLE", "Không phản hồi"]] },
+  { key: "core-loan", label: "Core: tạo khoản vay", options: [["", "Bình thường"], ["UNAVAILABLE", "Không phản hồi"]] },
 ] as const;
 
-/** Công tắc giả lập để tạo khoản lỗi; trang /gia-lap ở bước 4 sẽ gom mọi công tắc. */
+/** Công tắc tạo khoản lỗi ngay tại màn hình; đủ bộ công tắc ở trang /gia-lap. */
 function Switches() {
   const [values, setValues] = useState<Record<string, string>>({});
   const load = () => fetch("/sandbox/switches").then((r) => r.json()).then((rows: { key: string; value: string }[]) => setValues(Object.fromEntries(rows.map((r) => [r.key, r.value]))));

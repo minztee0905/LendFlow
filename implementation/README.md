@@ -33,6 +33,8 @@ Hồ sơ RF-01: nộp hai hồ sơ của hai khách khác nhau trên cùng một
 
 Bảy hệ thống bên ngoài chạy ngay trong ứng dụng, dưới đường dẫn `/sandbox`, đúng đường dẫn và trường dữ liệu của API spec. LendFlow gọi chúng qua HTTP với thời gian chờ và số lần thử lại theo bảng D-07, nên lỗi và thử lại diễn ra như với hệ thống thật. Cổng giải ngân trả kết quả qua webhook có chữ ký HMAC.
 
+Trang `/gia-lap` bật lỗi cho từng hệ thống (không phản hồi, hết thời gian chờ, lệnh chi lỗi tạm thời hoặc vĩnh viễn, webhook gửi trùng hoặc không gửi), tua thời gian để đề nghị hết hạn, và ghi cách tạo từng ngoại lệ EX-01 đến EX-08. Khoảng chờ giữa các lần thử lại được rút còn 1/10 (biến `RETRY_DELAY_SCALE`, đặt 1 để chạy như D-07); hồ sơ Chờ hệ thống được thử lại sau 15 giây thay vì 5 phút.
+
 ## Đối chiếu với tài liệu
 
 | Thành phần | Mã nguồn | Tài liệu gốc |
@@ -46,6 +48,7 @@ Bảy hệ thống bên ngoài chạy ngay trong ứng dụng, dưới đường
 | Bước hệ thống tự chạy | [src/lib/lendflow/pipeline.ts](src/lib/lendflow/pipeline.ts) | BPMN To-Be T-05, T-09, T-15 đến T-17 |
 | Gọi tích hợp | [src/lib/integrations/](src/lib/integrations/) | [API spec](../requirements/integration/api-spec.md), integration-overview mục 5 |
 | Hệ thống giả lập | [src/app/sandbox/](src/app/sandbox/), [src/lib/sandbox/](src/lib/sandbox/) | API spec |
+| Công tắc tạo lỗi | [src/lib/sandbox/switches.ts](src/lib/sandbox/switches.ts), [src/app/gia-lap/](src/app/gia-lap/) | BPMN To-Be EX-01 đến EX-08, integration-overview mục 5 |
 | Thẩm định thủ công | [src/lib/lendflow/underwriting.ts](src/lib/lendflow/underwriting.ts) | US-12 đến US-15, BR-CR-06 đến BR-CR-09 |
 | Xử lý giải ngân lỗi | [src/lib/lendflow/operations.ts](src/lib/lendflow/operations.ts) | US-23, D-08, D-11 |
 | Màn hình SCR-01 đến SCR-09 | [src/app/khach-hang/](src/app/khach-hang/) | [Đặc tả màn hình](../ui-ux/screen-specifications.md) |
