@@ -38,6 +38,22 @@ Chưa vẽ: nhật ký kiểm toán (US-25), quản trị bộ rule (US-26), mà
 | SCR-08 | Ký hợp đồng | US-19 | Đã chọn ô xác nhận đọc hợp đồng; nút Ký bật khi nhập đủ OTP | Nút "Gửi mã OTP" chỉ bật sau ô xác nhận (C-06). Báo số lần nhập còn lại, OTP hết hạn, hợp đồng bị khóa 24 giờ (D-10) |
 | SCR-09 | Đã giải ngân | US-21, US-24 | – | Trong lúc giải ngân hoặc lỗi giải ngân: dùng SCR-05 với chip "Đang giải ngân" |
 
+### Mẫu thông báo
+
+Khách chỉ nhận thông báo theo các mẫu dưới đây (BR-GEN-03, A-38), gửi qua ứng dụng và SMS (INT-08).
+
+| Mã | Khi nào | Nội dung |
+| --- | --- | --- |
+| TB-01 | Nộp hồ sơ xong eKYC | Hồ sơ của bạn đã được nộp, Lumen đang xét duyệt. |
+| TB-02 | Chờ đồng ý tra CIC | Vui lòng đồng ý cho Lumen tra cứu thông tin tín dụng để tiếp tục. |
+| TB-03 | Bị từ chối | Rất tiếc, Lumen chưa thể cấp khoản vay cho bạn lúc này. |
+| TB-04 | Được duyệt | Khoản vay của bạn đã được duyệt. Đề nghị có hiệu lực trong 7 ngày. |
+| TB-05 | Chuyển thẩm định | Hồ sơ cần thêm thời gian xem xét, Lumen sẽ báo kết quả sớm. |
+| TB-06 | Đã ký hợp đồng | Hợp đồng đã ký, Lumen đang chuyển tiền cho bạn. |
+| TB-07 | Đã giải ngân | Tiền đã được chuyển vào tài khoản của bạn. |
+| TB-08 | Gửi OTP đồng ý tra CIC | Mã OTP của bạn là {otp}. |
+| TB-09 | Giải ngân chậm | Việc chuyển tiền đang chậm hơn dự kiến, Lumen đang xử lý. |
+
 ## 4. Web nội bộ
 
 | Mã | Màn hình | Vai trò | Story | Ghi chú |

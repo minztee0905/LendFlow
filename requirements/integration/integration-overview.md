@@ -10,7 +10,7 @@
 
 ## 1. Phạm vi
 
-LendFlow tích hợp với bảy hệ thống, tương ứng bảy pool ngoài trong [BPMN To-Be](../../process-models/to-be-process.md). Tài liệu này nêu quy ước chung và chính sách xử lý lỗi. Endpoint và trường dữ liệu nằm ở [API spec](api-spec.md), luồng gọi ở [Sequence diagram](sequence-diagrams.md), schema đầy đủ ở [OpenAPI](lendflow-integrations.openapi.yaml).
+LendFlow tích hợp với tám hệ thống: bảy pool ngoài trong [BPMN To-Be](../../process-models/to-be-process.md) và cổng SMS gửi OTP, thông báo (A-37). Tài liệu này nêu quy ước chung và chính sách xử lý lỗi. Endpoint và trường dữ liệu nằm ở [API spec](api-spec.md), luồng gọi ở [Sequence diagram](sequence-diagrams.md), schema đầy đủ ở [OpenAPI](lendflow-integrations.openapi.yaml).
 
 ```mermaid
 flowchart LR
@@ -27,6 +27,7 @@ flowchart LR
   LF <--> ES[INT-05 Ký điện tử]
   LF --> CB[INT-06 Core banking]
   LF <--> PG[INT-07 Cổng giải ngân]
+  LF --> SMS[INT-08 Cổng SMS]
 ```
 
 | Mã | Hệ thống | Bước To-Be | Kiểu gọi | Dữ liệu cá nhân gửi đi |
@@ -38,8 +39,9 @@ flowchart LR
 | INT-05 | Nhà cung cấp ký điện tử | T-14, T-15 | Đồng bộ, kèm webhook | Hợp đồng, họ tên, số CCCD, số điện thoại |
 | INT-06 | Core banking | T-05, T-16, sau T-17 | Đồng bộ | Số CCCD, thông tin khoản vay, tài khoản nhận tiền |
 | INT-07 | Cổng giải ngân | T-17 | Bất đồng bộ, webhook | Tên, số tài khoản người nhận, số tiền |
+| INT-08 | Cổng SMS | US-08, BR-GEN-03 | Bất đồng bộ | Số điện thoại, nội dung theo mẫu TB-01 đến TB-09 |
 
-INT-06 được gọi ở T-05 để lấy dư nợ, kỳ trả và số ngày quá hạn tại Lumen (KO-03, KO-04 trong [Decision Table](../business-rules/loan-decision-table.md)).
+INT-08 gửi OTP đồng ý tra CIC và thông báo SMS; OTP ký hợp đồng do INT-05 tự gửi. INT-06 được gọi ở T-05 để lấy dư nợ, kỳ trả và số ngày quá hạn tại Lumen (KO-03, KO-04 trong [Decision Table](../business-rules/loan-decision-table.md)).
 
 ## 2. Nguyên tắc thiết kế
 

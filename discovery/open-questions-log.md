@@ -53,6 +53,9 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | A-34 | Nhóm CIC là Thiếu (RF-07) thì không tính hạn mức D4; thẩm định viên chỉ duyệt được sau khi chạy lại tra CIC | Prototype, PF-01 | Decision table D4, SCR-11 |
 | A-35 | Khách bị từ chối được nộp lại từ ngày thứ 30 kể từ lần từ chối | Prototype, PF-02 | Decision table D1, KO-05 |
 | A-36 | Tuổi tại ngày nộp và tại ngày đáo hạn tính theo tuổi tròn | Prototype, PF-03 | Decision table D1, KO-01 |
+| A-37 | Có cổng SMS (INT-08) gửi OTP đồng ý tra CIC và thông báo SMS; OTP ký hợp đồng do nhà cung cấp ký điện tử gửi | Prototype, PF-04 | Tổng quan tích hợp, US-08 |
+| A-38 | Thông báo gửi khách dùng 9 mẫu TB-01 đến TB-09 | Prototype, PF-05 | Đặc tả màn hình mục 3, BR-GEN-03 |
+| A-39 | Hồ sơ thứ hai của cùng khách, phát hiện sau eKYC, chuyển Bỏ ngang và không tính là bị từ chối | Prototype, PF-06 | US-04 AC-3, BR-EL-02, BR-EL-04 |
 
 ## 3. Câu hỏi mở
 

@@ -77,6 +77,7 @@ stateDiagram-v2
   Nhap --> KhongDinhDanh: eKYC không đạt lần 3
   Nhap --> DangKiemTra: eKYC đạt
   Nhap --> BoNgang: 30 ngày không thao tác (A-33)
+  Nhap --> BoNgang: eKYC đạt nhưng khách có hồ sơ khác (A-39)
   DangKiemTra --> ChoHeThong: Core banking không phản hồi (D-09)
   ChoHeThong --> DangKiemTra: Thử lại thành công
   DangKiemTra --> TuChoi: Có mã KO
