@@ -120,6 +120,34 @@ describe("Decision table RS-1.0", () => {
     const { result } = run({ cic: { status: "ERROR" } });
     expect(result?.outcome).toBe("REFER");
     expect(result?.decisiveCode).toBe("RF-07");
+    expect(result?.limit).toBeNull(); // A-34
+  });
+
+  it("A-35 bị từ chối 29 ngày trước: KO-05; 30 ngày trước: được nộp", () => {
+    const app = {
+      applicationDate: APPLIED,
+      dateOfBirth: bornYearsAgo(30),
+      monthlyIncome: 15 * M,
+      requestedAmount: 30 * M,
+      termMonths: 24,
+    };
+    const lumen = (days: number) => ({
+      outstandingBalance: 0,
+      monthlyInstallment: 0,
+      maxDaysPastDue: 0,
+      lastRejectedAt: new Date(APPLIED.getTime() - days * 86_400_000),
+    });
+    expect(preCheck(app, lumen(29)).knockouts).toEqual(["KO-05"]);
+    expect(preCheck(app, lumen(30)).passed).toBe(true);
+  });
+
+  it("A-36 tuổi tròn: 60 tuổi 11 tháng tại ngày đáo hạn vẫn đạt", () => {
+    // Sinh ngày 11/01/1968: tại 10/12/2028 (đáo hạn 24 tháng) là 60 tuổi 11 tháng.
+    const pre = preCheck(
+      { applicationDate: APPLIED, dateOfBirth: new Date(1968, 0, 11), monthlyIncome: 15 * M, requestedAmount: 30 * M, termMonths: 24 },
+      { outstandingBalance: 0, monthlyInstallment: 0, maxDaysPastDue: 0 },
+    );
+    expect(pre.passed).toBe(true);
   });
 
   it("TC-13 đề nghị vượt hạn mức: RF-05, hạn mức 37, DTI sau vay 49,5%", () => {

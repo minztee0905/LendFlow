@@ -59,6 +59,7 @@ export function preCheck(
   rs: Ruleset = RS_1_0,
 ): PreCheckResult {
   const ko: KoCode[] = [];
+  // A-36 (PF-03): tuổi tính theo tuổi tròn. A-35 (PF-02): từ ngày thứ 30 sau lần từ chối được nộp lại.
   const ageNow = ageAt(app.dateOfBirth, app.applicationDate);
   const ageAtMaturity = ageAt(app.dateOfBirth, addMonths(app.applicationDate, app.termMonths));
   if (ageNow < rs.minAgeAtApplication || ageAtMaturity > rs.maxAgeAtMaturity) ko.push("KO-01");
@@ -173,8 +174,9 @@ export function decide(input: DecisionInput, rs: Ruleset = RS_1_0): DecisionResu
   const cicClass = classifyCic(cic, rs);
   const band = scoreBand(input.score, rs);
   const dtiNow = obligationNow(lumen, cic, rs) / app.monthlyIncome;
+  // A-34 (PF-01): thiếu CIC thì chưa biết dư nợ tại tổ chức khác, nên không tính D4.
   const limit =
-    band === "A" || band === "B" || band === "C" || band === "D"
+    cicClass !== "MISSING" && (band === "A" || band === "B" || band === "C" || band === "D")
       ? computeLimit(band, app.monthlyIncome, app.requestedAmount, app.termMonths, lumen, cic, rs)
       : null;
 

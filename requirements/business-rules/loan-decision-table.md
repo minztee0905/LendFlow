@@ -75,6 +75,8 @@ Số tiền tính bằng triệu đồng.
 | KO-04 | 100 − dư nợ tại Lumen < 10 (không còn đủ room cho khoản vay nhỏ nhất) | C-04, A-12 |
 | KO-05 | Bị từ chối (tự động hoặc bởi thẩm định viên) trong 30 ngày gần nhất | A-30 |
 
+Tuổi tính theo tuổi tròn: 60 tuổi 11 tháng tại ngày đáo hạn vẫn đạt (A-36). KO-05 chặn khi chưa đủ 30 ngày kể từ lần từ chối; từ ngày thứ 30 khách được nộp lại (A-35).
+
 ## 5. D2 Phân loại CIC
 
 **Hit policy:** FIRST, xét từ trên xuống.
@@ -108,7 +110,7 @@ Ngưỡng điểm (A-23), lãi suất (A-24) và hệ số (A-25) là giả đ�
 
 ## 7. D4 Hạn mức và lãi suất
 
-Tính cho nhóm điểm A–D. Lãi suất cố định, tính trên dư nợ giảm dần, trả góp đều hằng tháng.
+Tính cho nhóm điểm A–D khi đã có kết quả CIC. Nhóm CIC là Thiếu thì không tính D4, vì chưa biết dư nợ tại tổ chức khác; hạn mức được tính sau khi thẩm định viên chạy lại tra CIC (A-34). Lãi suất cố định, tính trên dư nợ giảm dần, trả góp đều hằng tháng.
 
 | Đại lượng | Công thức |
 | --- | --- |

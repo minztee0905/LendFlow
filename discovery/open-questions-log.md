@@ -50,6 +50,9 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | A-31 | Phân bổ 5.580 hồ sơ có quyết định: 20% KO, 14% RJ, 40% chuyển thẩm định, 26% tự động duyệt; thẩm định viên duyệt 47,5% hồ sơ được chuyển | Suy ra từ A-04, A-21, KPI-05 | Decision table mục 11, dữ liệu giả |
 | A-32 | Sprint 2 tuần, năng lực nhóm phát triển khoảng 35 story point mỗi sprint | Giả lập, PO | Kế hoạch sprint trong Product Backlog |
 | A-33 | Hồ sơ nháp hoặc chờ đồng ý tra CIC không có thao tác trong 30 ngày thì chuyển sang Bỏ ngang; hồ sơ vẫn được giữ để tính phễu, dữ liệu cá nhân xóa theo Q-06 | Giả lập | US-02, US-08, SRS mục 3 |
+| A-34 | Nhóm CIC là Thiếu (RF-07) thì không tính hạn mức D4; thẩm định viên chỉ duyệt được sau khi chạy lại tra CIC | Prototype, PF-01 | Decision table D4, SCR-11 |
+| A-35 | Khách bị từ chối được nộp lại từ ngày thứ 30 kể từ lần từ chối | Prototype, PF-02 | Decision table D1, KO-05 |
+| A-36 | Tuổi tại ngày nộp và tại ngày đáo hạn tính theo tuổi tròn | Prototype, PF-03 | Decision table D1, KO-01 |
 
 ## 3. Câu hỏi mở
 
