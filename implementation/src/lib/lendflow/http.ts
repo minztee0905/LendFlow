@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { one, pool } from "../db";
 import { UserError } from "./common";
 
@@ -13,6 +14,7 @@ export function handle(fn: () => Promise<unknown>) {
   return fn().then(
     (data) => Response.json(data ?? { ok: true }),
     (e) => {
+      unstable_rethrow(e); // lỗi nội bộ của Next (dừng prerender) phải được ném tiếp
       if (e instanceof UserError) return Response.json({ error: e.message, field: e.field, ...e.extra }, { status: 422 });
       console.error(e);
       return Response.json({ error: "Có lỗi xảy ra, vui lòng thử lại" }, { status: 500 });
