@@ -16,3 +16,4 @@ Lumen duyệt vay thủ công: trung vị 3,5 ngày từ nộp hồ sơ đến g
 | Quy tắc nghiệp vụ | [Decision Table duyệt vay](requirements/business-rules/loan-decision-table.md) · [Business Rules Catalog](requirements/business-rules/business-rules-catalog.md) · [DMN](requirements/business-rules/loan-decision.dmn) |
 | Tích hợp | [Tổng quan tích hợp](requirements/integration/integration-overview.md) · [API spec](requirements/integration/api-spec.md) · [Sequence diagram](requirements/integration/sequence-diagrams.md) · [OpenAPI](requirements/integration/lendflow-integrations.openapi.yaml) |
 | Backlog | [Product Backlog](requirements/user-stories/product-backlog.md) |
+| Đặc tả và dữ liệu | [SRS](requirements/srs/srs-lendflow.md) · [ERD](data-models/erd.md) · [Schema SQL](data-models/lendflow-schema.sql) |

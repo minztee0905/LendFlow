@@ -118,7 +118,7 @@ Sau sprint 3 có MVP: toàn bộ story Must. Prototype ở giai đoạn 7 dựng
 | AC | Given | When | Then | Quy tắc |
 | --- | --- | --- | --- | --- |
 | AC-1 | An đã qua bước đồng ý rồi thoát ứng dụng | An mở lại ứng dụng bằng cùng số điện thoại | An tiếp tục ở bước đang dở với dữ liệu đã nhập | F-01 |
-| AC-2 | Hồ sơ nháp của An không có thao tác trong 30 ngày | Hệ thống chạy dọn dẹp hằng ngày | Hồ sơ nháp bị xóa; lần sau An bắt đầu hồ sơ mới | A-33 |
+| AC-2 | Hồ sơ nháp của An không có thao tác trong 30 ngày | Hệ thống chạy kiểm tra hằng ngày | Hồ sơ chuyển sang Bỏ ngang và vẫn được tính trong phễu; lần sau An bắt đầu hồ sơ mới | A-33, KPI-03 |
 
 #### US-03 – Đồng ý xử lý dữ liệu và sinh trắc học
 
@@ -186,7 +186,7 @@ Sau sprint 3 có MVP: toàn bộ story Must. Prototype ở giai đoạn 7 dựng
 | AC | Given | When | Then | Quy tắc |
 | --- | --- | --- | --- | --- |
 | AC-1 | An qua D1 | An đồng ý và nhập đúng OTP | LendFlow lưu `consentId`, nội dung, thời điểm; bắt đầu tra CIC | C-02, BR-CR-01 |
-| AC-2 | An qua D1 | An không đồng ý | Không tra CIC; An được báo hồ sơ không thể xét nếu không tra CIC; hồ sơ giữ ở trạng thái nháp để An quay lại đồng ý sau (A-33) | BR-CR-01 |
+| AC-2 | An qua D1 | An không đồng ý | Không tra CIC; An được báo hồ sơ không thể xét nếu không tra CIC; hồ sơ giữ ở trạng thái Chờ đồng ý tra CIC để An quay lại đồng ý sau; quá 30 ngày không thao tác thì chuyển Bỏ ngang (A-33) | BR-CR-01 |
 
 #### US-09 – Tra CIC tự động
 
