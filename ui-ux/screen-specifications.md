@@ -10,9 +10,9 @@
 
 ## 1. Phạm vi
 
-Wireframe low-fi cho phạm vi MVP: 9 màn hình ứng dụng khách hàng và 3 màn hình web nội bộ, dùng chung 8 component (Button, Input, App bar, Chip, Row, Checkbox, Note, Sidebar). Dữ liệu trên màn hình lấy từ ca kiểm thử của [Decision Table](../requirements/business-rules/loan-decision-table.md): khách Nguyễn Văn An là TC-01, hồ sơ APP-000130 là TC-05.
+Thiết kế cho phạm vi MVP: 9 màn hình ứng dụng khách hàng và 3 màn hình web nội bộ, dùng chung 8 component (Button, Input, App bar, Chip, Row, Checkbox, Note, Sidebar). File Figma có hai trang: Wireframes là bản phác thảo đen trắng, UI hoàn chỉnh là bản đã lên màu theo bảng màu ở mục 2. Dữ liệu trên màn hình lấy từ ca kiểm thử của [Decision Table](../requirements/business-rules/loan-decision-table.md): khách Nguyễn Văn An là TC-01, hồ sơ APP-000130 là TC-05.
 
-Tài liệu chỉ ghi những gì wireframe không tự thể hiện: story liên quan, điều kiện bật nút, trạng thái lỗi. AC đầy đủ nằm ở [Product Backlog](../requirements/user-stories/product-backlog.md).
+Tài liệu chỉ ghi những gì bản thiết kế không tự thể hiện: story liên quan, điều kiện bật nút, trạng thái lỗi. AC đầy đủ nằm ở [Product Backlog](../requirements/user-stories/product-backlog.md).
 
 Chưa vẽ: nhật ký kiểm toán (US-25), quản trị bộ rule (US-26), màn hình bán hàng (US-27), dashboard (US-28, làm ở giai đoạn 8). Lưu nháp (US-02) và đề nghị hết hạn (US-20) không cần màn hình riêng.
 
@@ -21,6 +21,7 @@ Chưa vẽ: nhật ký kiểm toán (US-25), quản trị bộ rule (US-26), mà
 - Ứng dụng khách hàng: khung 390 × 844, thanh tiêu đề có nút quay lại và bước hiện tại trên 6 bước; nút chính luôn ở đáy màn hình.
 - Web nội bộ: khung 1440 × 900, menu trái theo vai trò (SRS mục 2).
 - Số tiền hiển thị dạng `30.000.000 đ`; ngày `dd/mm/yyyy`.
+- Bảng màu Lumen gồm 5 màu, lưu thành variable trong Figma: Ink `#14213D` (chữ, menu web), Lumen Blue `#3B5BDB` (hành động chính, mục đang chọn), Glow `#FFB020` (đang chờ, cần chú ý), Mint `#12B886` (đã duyệt, đã xác minh, đã giải ngân), Mist `#F1F4FB` (nền). Trạng thái dùng nền nhạt của màu tương ứng, chữ luôn là Ink. Font Be Vietnam Pro.
 - Khách hàng chỉ thấy trạng thái theo cột "Khách hàng thấy" ở SRS mục 3; không bao giờ thấy điểm, CIC hay mã rule (BR-GEN-03).
 
 ## 3. Ứng dụng khách hàng
