@@ -14,8 +14,8 @@ const MENU = [
 
 export const homeOf = (s: StaffSession) => (s.role === "OPERATIONS" ? "/noi-bo/giai-ngan" : "/noi-bo/tham-dinh");
 
-/** Khung trang nội bộ. Chưa đăng nhập hoặc sai vai trò thì về trang chọn người dùng. */
-export function Shell({ title, roles, actions, children }: { title: ReactNode; roles: StaffSession["role"][]; actions?: ReactNode; children: (staff: StaffSession) => ReactNode }) {
+/** Khung trang nội bộ theo frame SCR-10 đến SCR-12 trong Figma. Chưa đăng nhập hoặc sai vai trò thì về trang chọn người dùng. */
+export function Shell({ title, chips, roles, children }: { title: ReactNode; chips?: ReactNode; roles: StaffSession["role"][]; children: (staff: StaffSession) => ReactNode }) {
   const [staff] = useState(loadStaff);
   const router = useRouter();
   const path = usePathname();
@@ -26,52 +26,49 @@ export function Shell({ title, roles, actions, children }: { title: ReactNode; r
   if (!staff || !allowed) return null;
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col bg-ink text-white">
-        <Link href="/" className="px-6 py-5 text-xl font-bold">
+      <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col bg-ink px-4 py-8 text-white">
+        <Link href="/" className="px-3 text-xl font-bold">
           Lend<span className="text-glow">Flow</span>
         </Link>
-        <nav className="flex flex-col gap-1 px-3">
+        <p className="mt-1 px-3 text-xs text-white/60">{staff.fullName} · {ROLE_LABEL[staff.role]}</p>
+        <button
+          className="mt-1 px-3 text-left text-xs text-glow hover:underline"
+          onClick={() => {
+            saveStaff(null);
+            router.push("/noi-bo");
+          }}
+        >
+          Đổi người dùng
+        </button>
+        <nav className="mt-7 flex flex-col gap-1">
           {MENU.filter((m) => m.roles.includes(staff.role)).map((m) => (
             <Link
               key={m.href}
               href={m.href}
-              className={`rounded-lg px-3 py-2 text-sm ${path.startsWith(m.href) ? "bg-lumen font-semibold" : "text-white/70 hover:bg-white/10"}`}
+              className={`rounded-lg px-3 py-2.5 text-sm ${path.startsWith(m.href) ? "bg-lumen font-semibold" : "text-white/70 hover:bg-white/10"}`}
             >
               {m.label}
             </Link>
           ))}
         </nav>
-        <div className="mt-auto border-t border-white/10 px-6 py-4 text-sm">
-          <p className="font-semibold">{staff.fullName}</p>
-          <p className="text-white/60">{ROLE_LABEL[staff.role]}</p>
-          <button
-            className="mt-2 text-xs text-glow hover:underline"
-            onClick={() => {
-              saveStaff(null);
-              router.push("/noi-bo");
-            }}
-          >
-            Đổi người dùng
-          </button>
-        </div>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col bg-mist">
-        <header className="flex items-center gap-4 bg-white px-8 py-4 shadow-[0_1px_0_rgba(20,33,61,0.06)]">
-          <h1 className="flex-1 text-lg font-semibold">{title}</h1>
-          {actions}
-        </header>
-        <main className="flex-1 p-8">{children(staff)}</main>
-      </div>
+      <main className="flex min-w-0 flex-1 flex-col gap-5 bg-mist p-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-[28px] font-bold">{title}</h1>
+          {chips}
+        </div>
+        {children(staff)}
+      </main>
     </div>
   );
 }
 
 export function Panel({ title, aside, children, className = "" }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl bg-white p-5 ${className}`}>
+    <section className={`rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(20,33,61,0.06)] ${className}`}>
       {title ? (
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="font-semibold">{title}</h2>
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">{title}</h2>
           {aside}
         </div>
       ) : null}
@@ -82,24 +79,33 @@ export function Panel({ title, aside, children, className = "" }: { title?: Reac
 
 export function KV({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex justify-between gap-4 border-b border-mist py-2 text-sm last:border-0">
-      <span className="text-ink/60">{label}</span>
-      <span className="text-right">{children}</span>
+    <div className="flex justify-between gap-4 border-b border-mist py-2.5 text-sm last:border-0">
+      <span className="text-ink/70">{label}</span>
+      <span className="text-right font-semibold">{children}</span>
     </div>
   );
 }
 
-export const selectClass = "h-10 rounded-lg border border-ink/15 bg-white px-3 text-sm outline-none focus:border-lumen";
+export const selectClass = "h-11 rounded-xl border border-ink/20 bg-white px-3 text-[15px] outline-none focus:border-lumen disabled:bg-mist";
 export const webInput = (error?: string | null) =>
-  `h-10 rounded-lg border bg-white px-3 text-sm outline-none focus:border-lumen ${error ? "border-red-500" : "border-ink/15"}`;
+  `h-11 rounded-xl border bg-white px-3 text-[15px] outline-none focus:border-lumen disabled:bg-mist ${error ? "border-red-500" : "border-ink/20"}`;
+
+/** Bảng dữ liệu theo frame Table trong Figma: tiêu đề nền Mist, chữ nhỏ. */
+export const table = {
+  wrap: "overflow-hidden rounded-2xl bg-white shadow-[0_1px_3px_rgba(20,33,61,0.06)]",
+  head: "bg-mist/60 text-left text-xs text-ink/60",
+  th: "px-4 py-3 font-medium",
+  row: "border-t border-mist",
+  td: "px-4 py-3.5",
+};
 
 export function WebButton({ variant = "primary", ...p }: { variant?: "primary" | "secondary" | "danger" } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const style = {
-    primary: "bg-lumen text-white disabled:bg-ink/15 disabled:text-ink/40",
+    primary: "bg-lumen text-white shadow-[0_4px_12px_rgba(59,91,219,0.3)] disabled:bg-ink/15 disabled:text-ink/40 disabled:shadow-none",
     secondary: "bg-white text-lumen ring-1 ring-lumen disabled:text-ink/30 disabled:ring-ink/15",
     danger: "bg-white text-red-600 ring-1 ring-red-300 disabled:text-ink/30 disabled:ring-ink/15",
   }[variant];
-  return <button {...p} className={`h-10 rounded-lg px-4 text-sm font-semibold transition ${style} ${p.className ?? ""}`} />;
+  return <button {...p} className={`h-11 rounded-xl px-4 text-sm font-semibold transition ${style} ${p.className ?? ""}`} />;
 }
 
 /** Thời gian đã chờ, dạng "3 giờ 12 phút". */

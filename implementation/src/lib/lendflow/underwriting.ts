@@ -5,6 +5,7 @@ import { addMonths, ageAt, monthlyInstallment } from "../decision/finance";
 import { RS_1_0 } from "../decision/ruleset";
 import { addDays, activeRulesetId, last4, maskPhone, notify, UserError } from "./common";
 import type { Staff } from "./http";
+import { ekyc } from "../integrations";
 import { loadApp, rerunDecision, type AppRow } from "./pipeline";
 import { APPROVE_REASONS, REFER_REASONS, REJECT_REASONS } from "./reasons";
 import { audit, transition, type Actor } from "./status";
@@ -59,7 +60,8 @@ export async function queue(staff: Staff, filter: QueueFilter) {
     counts,
     items: shown.map((r) => ({
       id: r.id, fullName: r.full_name, amount: r.requested_amount, term: r.term_months,
-      taskStatus: r.task_status, assignee: r.assignee, rules: r.rules ?? [], waitingSince: r.created_at,
+      taskStatus: r.task_status, assignee: r.assignee, waitingSince: r.created_at,
+      rules: (r.rules ?? []).map((code) => ({ code, text: REFER_REASONS[code] })),
     })),
   };
 }
@@ -157,8 +159,12 @@ export async function openCase(id: string, staff: Staff) {
   const a = (await loadApp(pool, id))!;
   const b = await basis(pool, id);
   const L = limitFor(a, b, a.term_months);
-  const ekyc = await one<{ attempt_no: number; evidence_id: string; completed_at: Date }>(
+  const ekycRow = await one<{ session_id: string; evidence_id: string; completed_at: Date }>(
     pool, "SELECT * FROM ekyc_attempt WHERE application_id = $1 AND status = 'PASSED' ORDER BY id DESC LIMIT 1", [id]);
+  // Chi tiết chip, khuôn mặt, người thật lấy lại từ server nhà cung cấp (nguyên tắc 2 của tổng quan tích hợp).
+  const ekycResult = ekycRow ? await ekyc.result(ekycRow.session_id).catch(() => null) : null;
+  const ruleset = (await one<{ version: string }>(
+    pool, "SELECT r.version FROM credit_decision d JOIN ruleset_version r ON r.id = d.ruleset_version_id WHERE d.id = $1", [b.decision.id]))!.version;
   const ekycAttempts = (await one<{ n: number }>(pool, "SELECT count(*)::int AS n FROM ekyc_attempt WHERE application_id = $1", [id]))!.n;
   const duplicates = await many<{ flag_type: string; matched_application_id: string; matched_status: string }>(
     pool,
@@ -205,7 +211,12 @@ export async function openCase(id: string, staff: Staff) {
       phone: maskPhone(a.phone), ageAtMaturity: ageAt(a.date_of_birth!, addMonths(new Date(), a.term_months)),
     },
     request: { amount: a.requested_amount, term: a.term_months, income: a.monthly_income, submittedAt: a.submitted_at },
-    ekyc: ekyc ? { passed: true, attempts: ekycAttempts, evidenceId: ekyc.evidence_id, completedAt: ekyc.completed_at } : null,
+    dtiAfterRequested: L ? (L.obligationNow + monthlyInstallment(Math.min(a.requested_amount, L.creditLimit), L.annualRate, a.term_months)) / a.monthly_income : null,
+    ekyc: ekycRow ? {
+      attempts: ekycAttempts, evidenceId: ekycRow.evidence_id, completedAt: ekycRow.completed_at,
+      chipAuthentic: ekycResult?.chip.authentic ?? null, faceScore: ekycResult?.faceMatch.score ?? null, liveness: ekycResult?.liveness.passed ?? null,
+    } : null,
+    ruleset,
     exposure: { ...b.lumen, queriedAt: b.snap.queried_at },
     cic: b.cicRow
       ? { reportId: b.cicRow.report_id, hasRecord: b.cicRow.has_record, worstGroup: b.cicRow.worst_current_debt_group, lenders: b.cicRow.active_lender_count,
@@ -268,18 +279,18 @@ async function insertManual(
   return d!.id;
 }
 
-async function makeOffer(c: Db, a: AppRow, decisionId: number, amount: number, term: number, rate: number, staff: Staff, action: string) {
+async function makeOffer(c: Db, a: AppRow, decisionId: number, amount: number, term: number, rate: number, staff: Staff, action: string, extra: Record<string, string>) {
   await c.query(
     `INSERT INTO offer (application_id, decision_id, approved_amount, approved_term, annual_rate, status, expires_at)
      VALUES ($1,$2,$3,$4,$5,'ACTIVE',$6)`,
     [a.id, decisionId, amount, term, rate, addDays(new Date(), 7)],
   );
   await c.query("UPDATE underwriting_task SET status = 'CLOSED', closed_at = now() WHERE application_id = $1", [a.id]);
-  await transition(c, a.id, "OFFERED", actorOf(staff), action, { amount, term });
+  await transition(c, a.id, "OFFERED", actorOf(staff), action, { amount, term, ...extra });
   await notify(c, a.id, "TB-04");
 }
 
-export async function approve(id: string, staff: Staff, amount: number, term: number, reason: string) {
+export async function approve(id: string, staff: Staff, amount: number, term: number, reason: string, note = "") {
   checkReason(reason, APPROVE_REASONS);
   return tx(async (c) => {
     const { a } = await mustOwn(c, id, staff);
@@ -297,29 +308,29 @@ export async function approve(id: string, staff: Staff, amount: number, term: nu
     if (b.rules.includes("RF-01")) {
       await insertManual(c, a, b, staff, "MANUAL", "PENDING_SECOND_APPROVAL", reason, approved);
       await c.query("UPDATE underwriting_task SET status = 'PENDING_SECOND_APPROVAL', first_approver_id = $2 WHERE application_id = $1", [id, staff.id]);
-      await transition(c, id, "PENDING_SECOND_APPROVAL", actorOf(staff), "FIRST_APPROVAL", { amount, term, reason });
+      await transition(c, id, "PENDING_SECOND_APPROVAL", actorOf(staff), "FIRST_APPROVAL", { amount, term, reason, note });
       return { status: "PENDING_SECOND_APPROVAL" };
     }
     const d = await insertManual(c, a, b, staff, "MANUAL", "MANUAL_APPROVED", reason, approved);
     await c.query("UPDATE underwriting_task SET first_approver_id = $2 WHERE application_id = $1", [id, staff.id]);
-    await makeOffer(c, a, d, amount, term, L.annualRate, staff, "MANUAL_APPROVED");
+    await makeOffer(c, a, d, amount, term, L.annualRate, staff, "MANUAL_APPROVED", { reason, note });
     return { status: "OFFERED" };
   });
 }
 
-export async function reject(id: string, staff: Staff, reason: string) {
+export async function reject(id: string, staff: Staff, reason: string, note = "") {
   checkReason(reason, REJECT_REASONS);
   return tx(async (c) => {
     const { a } = await mustOwn(c, id, staff);
     await insertManual(c, a, await basis(c, id), staff, "MANUAL", "MANUAL_REJECTED", reason);
-    await closeRejected(c, id, staff, "MANUAL_REJECTED", reason);
+    await closeRejected(c, id, staff, "MANUAL_REJECTED", reason, note);
     return { status: "REJECTED" };
   });
 }
 
-async function closeRejected(c: Db, id: string, staff: Staff, action: string, reason: string) {
+async function closeRejected(c: Db, id: string, staff: Staff, action: string, reason: string, note: string) {
   await c.query("UPDATE underwriting_task SET status = 'CLOSED', closed_at = now() WHERE application_id = $1", [id]);
-  await transition(c, id, "REJECTED", actorOf(staff), action, { reason });
+  await transition(c, id, "REJECTED", actorOf(staff), action, { reason, note });
   await notify(c, id, "TB-03"); // BR-GEN-03: mẫu chung, không nêu lý do
 }
 
@@ -332,7 +343,7 @@ async function mustSecond(c: Db, id: string, staff: Staff) {
   return { t, a };
 }
 
-export async function secondApprove(id: string, staff: Staff, reason: string) {
+export async function secondApprove(id: string, staff: Staff, reason: string, note = "") {
   checkReason(reason, APPROVE_REASONS);
   return tx(async (c) => {
     const { a } = await mustSecond(c, id, staff);
@@ -342,18 +353,18 @@ export async function secondApprove(id: string, staff: Staff, reason: string) {
       amount: p.approved_amount, term: p.approved_term, limit: p.credit_limit, rate: p.annual_rate, dtiAfter: p.dti_after,
     });
     await c.query("UPDATE underwriting_task SET second_approver_id = $2 WHERE application_id = $1", [id, staff.id]);
-    await makeOffer(c, a, d, p.approved_amount, p.approved_term, p.annual_rate, staff, "SECOND_APPROVAL");
+    await makeOffer(c, a, d, p.approved_amount, p.approved_term, p.annual_rate, staff, "SECOND_APPROVAL", { reason, note });
     return { status: "OFFERED" };
   });
 }
 
-export async function secondReject(id: string, staff: Staff, reason: string) {
+export async function secondReject(id: string, staff: Staff, reason: string, note = "") {
   checkReason(reason, REJECT_REASONS);
   return tx(async (c) => {
     const { a } = await mustSecond(c, id, staff);
     await insertManual(c, a, await basis(c, id), staff, "SECOND_APPROVAL", "MANUAL_REJECTED", reason);
     await c.query("UPDATE underwriting_task SET second_approver_id = $2 WHERE application_id = $1", [id, staff.id]);
-    await closeRejected(c, id, staff, "SECOND_REJECTION", reason);
+    await closeRejected(c, id, staff, "SECOND_REJECTION", reason, note);
     return { status: "REJECTED" };
   });
 }

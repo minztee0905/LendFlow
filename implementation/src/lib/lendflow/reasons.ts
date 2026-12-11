@@ -1,13 +1,13 @@
 // Danh mục dùng ở web nội bộ. Mã lý do quyết định thủ công là đề xuất PF-07 (BR-CR-09).
 
 export const REFER_REASONS: Record<string, string> = {
-  "RF-01": "Trùng số điện thoại hoặc thiết bị với hồ sơ của người khác",
-  "RF-02": "CIC có nợ cần chú ý (nhóm 2)",
+  "RF-01": "Trùng thiết bị hoặc số điện thoại",
+  "RF-02": "Nợ cần chú ý (CIC nhóm 2)",
   "RF-03": "Chưa có lịch sử tín dụng",
-  "RF-04": "Điểm tín dụng nhóm C hoặc D",
+  "RF-04": "Nhóm điểm C hoặc D",
   "RF-05": "DTI sau vay trên 40%",
-  "RF-06": "Số tiền xét duyệt trên 50 triệu",
-  "RF-07": "Thiếu kết quả CIC hoặc điểm tín dụng",
+  "RF-06": "Số tiền trên 50 triệu",
+  "RF-07": "Thiếu kết quả CIC hoặc điểm",
 };
 
 export const APPROVE_REASONS: Record<string, string> = {

@@ -3,14 +3,14 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Chip, money } from "@/components/mobile";
-import { Shell, waited } from "@/components/web";
+import { Note } from "@/components/mobile";
+import { Shell, table, waited } from "@/components/web";
 import { staffApi } from "@/lib/client";
 import type { QueueFilter } from "@/lib/lendflow/underwriting";
 
 interface Queue {
   counts: Record<QueueFilter, number>;
-  items: { id: string; fullName: string; amount: number; term: number; taskStatus: string; assignee: string | null; rules: string[]; waitingSince: string }[];
+  items: { id: string; fullName: string; amount: number; taskStatus: string; assignee: string | null; rules: { code: string; text: string }[]; waitingSince: string }[];
 }
 
 const FILTERS: { key: QueueFilter; label: string }[] = [
@@ -20,11 +20,7 @@ const FILTERS: { key: QueueFilter; label: string }[] = [
   { key: "second", label: "Chờ phê duyệt thứ hai" },
 ];
 
-function TaskChip({ status, assignee }: { status: string; assignee: string | null }) {
-  if (status === "OPEN") return <Chip tone="glow">Chưa nhận</Chip>;
-  if (status === "PENDING_SECOND_APPROVAL") return <Chip tone="lumen">Chờ phê duyệt thứ hai</Chip>;
-  return <Chip tone="ink">{assignee} đang xử lý</Chip>;
-}
+const money = (n: number) => `${n.toLocaleString("vi-VN")} đ`;
 
 function QueuePage() {
   const [filter, setFilter] = useState<QueueFilter>("all");
@@ -43,7 +39,7 @@ function QueuePage() {
   return (
     <Shell title="Hàng đợi thẩm định" roles={["UNDERWRITER", "RISK_MANAGER"]}>
       {() => (
-        <div className="flex flex-col gap-4">
+        <>
           <div className="flex gap-2" role="tablist">
             {FILTERS.map((f) => (
               <button
@@ -51,50 +47,53 @@ function QueuePage() {
                 role="tab"
                 aria-selected={filter === f.key}
                 onClick={() => setFilter(f.key)}
-                className={`rounded-full px-4 py-2 text-sm font-medium ${filter === f.key ? "bg-lumen text-white" : "bg-white text-ink/70 hover:text-ink"}`}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${filter === f.key ? "bg-ink text-white" : "bg-white ring-1 ring-ink/12 hover:ring-ink/30"}`}
               >
-                {f.label} <span className={filter === f.key ? "text-white/80" : "text-ink/40"}>{data?.counts[f.key] ?? ""}</span>
+                {f.label} ({data?.counts[f.key] ?? 0})
               </button>
             ))}
           </div>
-          <div className="overflow-hidden rounded-2xl bg-white">
+          <div className={table.wrap}>
             <table className="w-full text-sm">
-              <thead className="bg-ink/5 text-left text-ink/60">
+              <thead className={table.head}>
                 <tr>
-                  <th className="px-4 py-3 font-medium">Mã hồ sơ</th>
-                  <th className="px-4 py-3 font-medium">Khách hàng</th>
-                  <th className="px-4 py-3 text-right font-medium">Số tiền đề nghị</th>
-                  <th className="px-4 py-3 text-right font-medium">Kỳ hạn</th>
-                  <th className="px-4 py-3 font-medium">Lý do chuyển</th>
-                  <th className="px-4 py-3 font-medium">Đã chờ</th>
-                  <th className="px-4 py-3 font-medium">Trạng thái</th>
+                  <th className={table.th}>Mã hồ sơ</th>
+                  <th className={table.th}>Khách hàng</th>
+                  <th className={table.th}>Số tiền đề nghị</th>
+                  <th className={table.th}>Lý do chuyển</th>
+                  <th className={table.th}>Đã chờ</th>
+                  <th className={table.th}>Người xử lý</th>
                 </tr>
               </thead>
               <tbody>
                 {data?.items.map((r) => (
-                  <tr key={r.id} className="border-t border-mist hover:bg-mist/60">
-                    <td className="px-4 py-3">
+                  <tr key={r.id} className={`${table.row} hover:bg-mist/50`}>
+                    <td className={table.td}>
                       <Link href={`/noi-bo/tham-dinh/${r.id}`} className="font-semibold text-lumen hover:underline">{r.id}</Link>
                     </td>
-                    <td className="px-4 py-3">{r.fullName}</td>
-                    <td className="px-4 py-3 text-right">{money(r.amount)}</td>
-                    <td className="px-4 py-3 text-right">{r.term} tháng</td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {r.rules.map((c) => <span key={c} className="rounded bg-glow/20 px-1.5 py-0.5 text-xs font-semibold">{c}</span>)}
-                      </div>
+                    <td className={table.td}>{r.fullName}</td>
+                    <td className={table.td}>{money(r.amount)}</td>
+                    <td className={table.td}>
+                      {r.rules.map((x) => <span key={x.code} className="block">{x.code} {x.text}</span>)}
                     </td>
-                    <td className="px-4 py-3">{waited(r.waitingSince, now)}</td>
-                    <td className="px-4 py-3"><TaskChip status={r.taskStatus} assignee={r.assignee} /></td>
+                    <td className={table.td}>{waited(r.waitingSince, now)}</td>
+                    <td className={table.td}>
+                      {r.assignee ?? "–"}
+                      {r.taskStatus === "PENDING_SECOND_APPROVAL" ? <span className="block text-xs text-lumen">Chờ phê duyệt thứ hai</span> : null}
+                    </td>
                   </tr>
                 ))}
                 {data && data.items.length === 0 ? (
-                  <tr><td colSpan={7} className="px-4 py-10 text-center text-ink/50">Không có hồ sơ nào</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-10 text-center text-ink/50">Không có hồ sơ nào</td></tr>
                 ) : null}
               </tbody>
             </table>
           </div>
-        </div>
+          <Note>
+            Chỉ hiển thị hồ sơ Chuyển thẩm định, cũ nhất trước. Hồ sơ tự động duyệt hoặc tự động từ chối không vào hàng đợi (BR-CR-06).
+            Mục tiêu: có quyết định trong 4 giờ làm việc (KPI-02).
+          </Note>
+        </>
       )}
     </Shell>
   );
