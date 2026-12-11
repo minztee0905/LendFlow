@@ -57,6 +57,7 @@ export async function exceptions() {
       cause: ERROR_TEXT[cause.action] ?? cause.action,
       code: cause.details.failureCode ?? cause.details.code ?? null,
       coreLoanId: r.core_loan_id,
+      loanStatus: r.loan_status,
       contractAccount: { bankCode: r.bank_code, last4: last4(r.account_number) },
       payouts: payouts.map((p) => ({
         id: p.id, status: p.status, failureCode: p.failure_code, retryable: p.retryable, sentAt: p.sent_at,

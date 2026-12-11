@@ -2,8 +2,8 @@
 // SCR-12 Giải ngân lỗi (US-23): danh sách bên trái, khung xử lý bên phải.
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
-import { Chip, money, Note, SandboxBox } from "@/components/mobile";
-import { dateTime, KV, Panel, selectClass, Shell, waited, WebButton, webInput } from "@/components/web";
+import { money, Note, SandboxBox } from "@/components/mobile";
+import { dateTime, KV, Panel, selectClass, Shell, table, waited, WebButton, webInput } from "@/components/web";
 import { ApiError, staffApi } from "@/lib/client";
 import type { ExceptionItem } from "@/lib/lendflow/operations";
 import { BANKS as BANK_LIST } from "@/lib/sandbox/personas";
@@ -25,56 +25,48 @@ function OpsPage() {
   return (
     <Shell title="Giải ngân lỗi" roles={["OPERATIONS"]}>
       {() => (
-        <div className="grid grid-cols-[1fr_400px] items-start gap-6">
-          <div className="flex flex-col gap-3">
-            <Switches />
-            {done ? <Note tone="mint">{done}</Note> : null}
-            <div className="overflow-hidden rounded-2xl bg-white">
-              <table className="w-full whitespace-nowrap text-sm">
-                <thead className="bg-ink/5 text-left text-ink/60">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">Hợp đồng</th>
-                    <th className="px-4 py-3 font-medium">Khách hàng</th>
-                    <th className="px-4 py-3 text-right font-medium">Số tiền</th>
-                    <th className="px-4 py-3 font-medium">Lỗi</th>
-                    <th className="px-4 py-3 text-right font-medium">Lệnh</th>
-                    <th className="px-4 py-3 font-medium">Đã chờ</th>
+        <>
+          <Switches />
+          {done ? <Note tone="mint">{done}</Note> : null}
+          <div className={table.wrap}>
+            <table className="w-full text-sm">
+              <thead className={table.head}>
+                <tr>
+                  <th className={table.th}>Mã hợp đồng</th>
+                  <th className={table.th}>Khách hàng</th>
+                  <th className={table.th}>Số tiền</th>
+                  <th className={table.th}>Bước lỗi</th>
+                  <th className={table.th}>Mã lỗi</th>
+                  <th className={table.th}>Số lần đã gửi</th>
+                  <th className={table.th}>Đã chờ</th>
+                  <th className={table.th}>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items?.map((r) => (
+                  <tr key={r.id} className={`${table.row} ${selected === r.id ? "bg-lumen/5" : ""}`}>
+                    <td className={`${table.td} font-semibold text-lumen`}>{r.contractId}</td>
+                    <td className={table.td}>{r.fullName}</td>
+                    <td className={table.td}>{money(r.amount)}</td>
+                    <td className={table.td}>{r.kind === "CORE" ? "Tạo khoản vay" : "Lệnh chi"}</td>
+                    <td className={table.td}>{r.code ?? "–"}</td>
+                    <td className={table.td}>{r.payouts.length}</td>
+                    <td className={table.td}>{waited(r.since)}</td>
+                    <td className={table.td}>
+                      <button className="font-medium text-lumen hover:underline" onClick={() => { setSelected(r.id); setDone(null); }}>
+                        {r.kind === "CORE" ? "Thử lại" : "Xử lý"}
+                      </button>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {items?.map((r) => (
-                    <tr
-                      key={r.id}
-                      onClick={() => { setSelected(r.id); setDone(null); }}
-                      className={`cursor-pointer border-t border-mist ${selected === r.id ? "bg-lumen/5" : "hover:bg-mist/60"}`}
-                    >
-                      <td className="px-4 py-3">
-                        <span className="font-semibold text-lumen">{r.contractId}</span>
-                        <span className="block text-xs text-ink/50">{r.id}</span>
-                      </td>
-                      <td className="whitespace-normal px-4 py-3">{r.fullName}</td>
-                      <td className="px-4 py-3 text-right">{money(r.amount)}</td>
-                      <td className="px-4 py-3">
-                        <Chip tone={r.kind === "CORE" ? "ink" : "glow"}>{r.kind === "CORE" ? "Tạo khoản vay" : "Lệnh chi"}</Chip>
-                        {r.code ? <span className="mt-1 block text-xs text-ink/60">{r.code}</span> : null}
-                      </td>
-                      <td className="px-4 py-3 text-right">{r.payouts.length}</td>
-                      <td className="px-4 py-3">{waited(r.since)}</td>
-                    </tr>
-                  ))}
-                  {items && items.length === 0 ? (
-                    <tr><td colSpan={6} className="px-4 py-10 text-center text-ink/50">Không có khoản nào lỗi</td></tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
+                ))}
+                {items && items.length === 0 ? (
+                  <tr><td colSpan={8} className="px-4 py-10 text-center text-ink/50">Không có khoản nào lỗi</td></tr>
+                ) : null}
+              </tbody>
+            </table>
           </div>
-          {current ? (
-            <Handle key={current.id} item={current} onDone={(m) => { setDone(m); setSelected(null); load(); }} />
-          ) : (
-            <Panel><p className="text-sm text-ink/60">Chọn một khoản để xử lý.</p></Panel>
-          )}
-        </div>
+          {current ? <Handle key={current.id} item={current} onDone={(m) => { setDone(m); setSelected(null); load(); }} /> : null}
+        </>
       )}
     </Shell>
   );
@@ -130,86 +122,74 @@ function Handle({ item, onDone }: { item: ExceptionItem; onDone: (message: strin
       setBusy(false);
     }
   };
+  const last = item.payouts.at(-1);
+  const oldAccount = last ?? { ...item.contractAccount, failureCode: null };
 
   return (
-    <div className="sticky top-6 flex flex-col gap-4">
-      <Panel title={item.contractId} aside={<Chip tone={item.kind === "CORE" ? "ink" : "glow"}>{item.kind === "CORE" ? "Lỗi tạo khoản vay" : "Lỗi lệnh chi"}</Chip>}>
-        <KV label="Khách hàng">{item.fullName}</KV>
-        <KV label="Số tiền giải ngân">{money(item.amount)}</KV>
+    <div className="grid grid-cols-[1fr_400px] items-start gap-6">
+      <Panel title={`${item.contractId} · ${item.fullName}`}>
+        <KV label="Tài khoản cũ">
+          {BANKS[oldAccount.bankCode] ?? oldAccount.bankCode} {oldAccount.last4}
+          {oldAccount.failureCode === "ACCOUNT_CLOSED" ? " (đã đóng)" : ""}
+        </KV>
+        <KV label="Khoản vay trên core">{item.coreLoanId ? `${item.coreLoanId} · Chờ giải ngân` : "Chưa tạo"}</KV>
         <KV label="Nguyên nhân">{item.cause}</KV>
-        <KV label="Mã lỗi">{item.code ?? "–"}</KV>
-        <KV label="Khoản vay trên core">{item.coreLoanId ?? "Chưa tạo"}</KV>
-        <KV label="Tài khoản trên hợp đồng">{BANKS[item.contractAccount.bankCode] ?? item.contractAccount.bankCode} {item.contractAccount.last4}</KV>
+        <KV label="Số tiền giải ngân">{money(item.amount)}</KV>
+        <KV label="Lệnh đã gửi">
+          {item.payouts.length ? item.payouts.map((p) => <span key={p.id} className="block">{p.id} {p.status} {p.failureCode ? `· ${p.failureCode}` : ""}</span>) : "Chưa gửi"}
+        </KV>
         <KV label="Lỗi từ">{dateTime(item.since)}</KV>
-        <p className="mt-2 text-xs text-ink/50">Số tiền không sửa được: phải bằng số trên hợp đồng (BR-DB-02).</p>
       </Panel>
 
-      {item.payouts.length ? (
-        <Panel title="Các lệnh chi">
-          <ol className="flex flex-col gap-2 text-sm">
-            {item.payouts.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-2 border-b border-mist pb-2 last:border-0">
-                <span>
-                  <span className="font-medium">{p.id}</span>
-                  <span className="block text-xs text-ink/50">{BANKS[p.bankCode] ?? p.bankCode} {p.last4} · {dateTime(p.sentAt)}</span>
-                </span>
-                <span className="text-right text-xs">
-                  {p.failureCode ?? p.status}
-                  <span className="block text-ink/50">{p.retryable == null ? "" : p.retryable ? "Lỗi tạm thời" : "Lỗi vĩnh viễn"}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </Panel>
-      ) : null}
-
-      <Panel title="Xử lý">
+      <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(20,33,61,0.06)]">
         {item.kind === "CORE" ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-ink/70">Gửi lại yêu cầu tạo khoản vay với cùng khóa idempotency {item.contractId}, nên core không tạo khoản thứ hai (Q-17).</p>
-            <WebButton disabled={busy} onClick={() => run("retry-loan", {}, `Đã gửi lại ${item.contractId}; khoản vay được tạo thì lệnh chi tự gửi.`)}>
-              Thử lại
-            </WebButton>
-          </div>
+          <>
+            <Note tone="glow">
+              Gửi lại yêu cầu tạo khoản vay với cùng khóa idempotency {item.contractId}, nên core không tạo khoản thứ hai (Q-17).
+              Khoản vay được tạo thì lệnh chi tự gửi.
+            </Note>
+            <WebButton disabled={busy} onClick={() => run("retry-loan", {}, `Đã gửi lại ${item.contractId}.`)}>Thử lại</WebButton>
+          </>
         ) : (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-ink/70">Nhập tài khoản mới khách cung cấp. Tài khoản phải đúng tên chủ (BR-SG-01) và chưa nhận tiền cho người khác (BR-SG-02).</p>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="font-medium">Ngân hàng</span>
-              <select className={selectClass} value={bankCode} onChange={(e) => setBankCode(e.target.value)}>
-                {Object.entries(BANKS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="font-medium">Số tài khoản</span>
-              <input
-                className={webInput(err?.field === "accountNumber" ? err.message : null)}
-                inputMode="numeric"
-                value={accountNumber}
-                onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ""))}
-              />
-              {err?.field === "accountNumber" ? <span className="text-xs text-red-600">{err.message}</span> : null}
-            </label>
-            <WebButton disabled={busy || accountNumber.length < 6} onClick={() => run("resend", { bankCode, accountNumber }, `Đã gửi lệnh chi mới cho ${item.contractId}.`)}>
-              Xác minh và gửi lệnh mới
-            </WebButton>
-          </div>
-        )}
-        {err && err.field !== "accountNumber" ? <p className="mt-3 text-sm text-red-600">{err.message}</p> : null}
-        <div className="mt-4 border-t border-mist pt-4">
-          {confirmCancel ? (
-            <div className="flex flex-col gap-2">
-              <Note tone="glow">Hủy khoản vay {item.coreLoanId ? `${item.coreLoanId} trên core` : ""} và đóng hồ sơ. Khách nhận thông báo TB-10. Không hoàn tác được.</Note>
-              <div className="grid grid-cols-2 gap-2">
-                <WebButton variant="secondary" disabled={busy} onClick={() => setConfirmCancel(false)}>Quay lại</WebButton>
-                <WebButton variant="danger" disabled={busy} onClick={() => run("cancel", {}, `Đã hủy ${item.contractId}.`)}>Xác nhận hủy</WebButton>
+          <>
+            <div className="flex flex-col gap-1.5 text-sm" role="group" aria-label="Tài khoản mới của khách">
+              <span>Tài khoản mới của khách</span>
+              <div className="grid grid-cols-[130px_1fr] gap-2">
+                <select className={selectClass} value={bankCode} onChange={(e) => setBankCode(e.target.value)} aria-label="Ngân hàng">
+                  {BANK_LIST.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
+                </select>
+                <input
+                  className={webInput(err?.field === "accountNumber" ? err.message : null)}
+                  inputMode="numeric"
+                  aria-label="Số tài khoản"
+                  placeholder="Số tài khoản"
+                  value={accountNumber}
+                  onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ""))}
+                />
               </div>
+              {err?.field === "accountNumber" ? <span className="text-xs text-red-600">{err.message}</span> : null}
             </div>
-          ) : (
-            <WebButton variant="danger" className="w-full" disabled={busy} onClick={() => setConfirmCancel(true)}>Hủy khoản vay</WebButton>
-          )}
-        </div>
-      </Panel>
+            <Note tone="glow">
+              Tài khoản mới phải đứng tên khách và chưa nhận giải ngân cho người khác (BR-SG-01, BR-SG-02). Số tiền giải ngân không sửa được (BR-DB-02).
+            </Note>
+            <WebButton disabled={busy || accountNumber.length < 6} onClick={() => run("resend", { bankCode, accountNumber }, `Đã gửi lệnh chi mới cho ${item.contractId}.`)}>
+              Xác minh và gửi lại
+            </WebButton>
+          </>
+        )}
+        {err && err.field !== "accountNumber" ? <p className="text-sm text-red-600">{err.message}</p> : null}
+        {confirmCancel ? (
+          <>
+            <Note tone="glow">Hủy khoản vay {item.coreLoanId ?? ""} trên core và đóng hồ sơ; khách nhận thông báo TB-10. Không hoàn tác được.</Note>
+            <div className="grid grid-cols-2 gap-2">
+              <WebButton variant="secondary" disabled={busy} onClick={() => setConfirmCancel(false)}>Quay lại</WebButton>
+              <WebButton variant="danger" disabled={busy} onClick={() => run("cancel", {}, `Đã hủy ${item.contractId}.`)}>Xác nhận hủy</WebButton>
+            </div>
+          </>
+        ) : (
+          <WebButton variant="secondary" disabled={busy} onClick={() => setConfirmCancel(true)}>Hủy giải ngân</WebButton>
+        )}
+      </section>
     </div>
   );
 }
