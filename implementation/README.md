@@ -14,6 +14,7 @@ npm install
 npm run db:setup    # tạo lại database lendflow từ data-models/lendflow-schema.sql, db/prototype.sql và data-models/kpi-queries.sql
 npm run db:history  # thêm 6 tháng dữ liệu giả cho dashboard KPI (không bắt buộc)
 npm test          # chạy TC-01 đến TC-15 của decision table
+npm run uat       # chạy 23 kịch bản UAT trên trình duyệt (cần dev server đang chạy; tạo lại database)
 npm run dev       # mở http://localhost:3000
 ```
 
