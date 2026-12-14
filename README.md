@@ -17,3 +17,4 @@ Lumen duyệt vay thủ công: trung vị 3,5 ngày từ nộp hồ sơ đến g
 | Tích hợp | [Tổng quan tích hợp](requirements/integration/integration-overview.md) · [API spec](requirements/integration/api-spec.md) · [Sequence diagram](requirements/integration/sequence-diagrams.md) · [OpenAPI](requirements/integration/lendflow-integrations.openapi.yaml) |
 | Backlog | [Product Backlog](requirements/user-stories/product-backlog.md) |
 | Đặc tả và dữ liệu | [SRS](requirements/srs/srs-lendflow.md) · [ERD](data-models/erd.md) · [Schema SQL](data-models/lendflow-schema.sql) · [Đặc tả màn hình và UI](ui-ux/screen-specifications.md) |
+| Prototype | [Prototype chạy được](implementation/README.md): luồng khách hàng SCR-01..09, màn hình thẩm định và vận hành SCR-10..12, trang giả lập lỗi tích hợp · [Phát hiện khi dựng prototype](implementation/findings.md) |
