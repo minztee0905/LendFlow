@@ -26,6 +26,8 @@ Chưa vẽ: nhật ký kiểm toán (US-25), quản trị bộ rule (US-26), mà
 
 ## 3. Ứng dụng khách hàng
 
+![Ứng dụng khách hàng](<Khách hàng (ứng dụng).png>)
+
 | Mã | Màn hình | Story | Nút chính bật khi | Trạng thái và lỗi cần thể hiện |
 | --- | --- | --- | --- | --- |
 | SCR-01 | Nhập khoản vay | US-01 | Đủ số tiền, kỳ hạn, thu nhập hợp lệ | Số tiền ngoài 10–100 triệu: báo ngay dưới ô (BR-EL-01). Kỳ hạn chỉ chọn trong 6–36 tháng |
@@ -56,6 +58,8 @@ Khách chỉ nhận thông báo theo các mẫu dưới đây (BR-GEN-03, A-38, 
 | TB-10 | Vận hành hủy khoản vay (US-23 AC-3) | Lumen chưa chuyển được tiền nên khoản vay đã được hủy, bạn không phải trả khoản nào. Lumen sẽ liên hệ bạn. |
 
 ## 4. Web nội bộ
+
+![Web nội bộ](<Nội bộ (web).png>)
 
 | Mã | Màn hình | Vai trò | Story | Ghi chú |
 | --- | --- | --- | --- | --- |
