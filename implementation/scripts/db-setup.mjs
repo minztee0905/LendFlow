@@ -19,13 +19,16 @@ const db = new pg.Client({ database: dbName });
 await db.connect();
 await db.query(readFileSync(join(root, "data-models", "lendflow-schema.sql"), "utf8"));
 await db.query(readFileSync(join(here, "..", "db", "prototype.sql"), "utf8"));
+await db.query(readFileSync(join(root, "data-models", "kpi-queries.sql"), "utf8"));
 
 await db.query(`
   INSERT INTO staff_user (full_name, role) VALUES
     ('Phạm Thu Hà', 'UNDERWRITER'),
     ('Đỗ Quang Huy', 'UNDERWRITER'),
     ('Võ Thanh Tùng', 'OPERATIONS'),
-    ('Hoàng Thị Lan', 'RISK_MANAGER');
+    ('Hoàng Thị Lan', 'RISK_MANAGER'),
+    ('Ngô Thị Mai Anh', 'BUSINESS'),
+    ('Trần Quốc Bảo', 'SPONSOR');
   INSERT INTO staff_user (full_name, role, referral_code) VALUES ('Lê Minh Khoa', 'SALES', 'KHOA01');
 `);
 const dmn = readFileSync(join(root, "requirements", "business-rules", "loan-decision.dmn"), "utf8");

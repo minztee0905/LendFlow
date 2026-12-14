@@ -68,6 +68,15 @@ CREATE TABLE sandbox.payout (
   created_at     timestamptz NOT NULL DEFAULT now()
 );
 
+-- Kỳ trả nợ đầu của khoản vay, trích từ core banking (chỉ đọc) để tính FPD30 (KPI-07).
+-- LendFlow không quản lý trả nợ; prototype chỉ có dữ liệu giả của giai đoạn 8.
+CREATE TABLE sandbox.core_installment (
+  core_loan_id      text PRIMARY KEY,
+  due_date          date NOT NULL,
+  days_past_due     integer NOT NULL CHECK (days_past_due >= 0),  -- tính đến extracted_at
+  extracted_at      timestamptz NOT NULL
+);
+
 -- Công tắc tạo lỗi cho các tình huống ngoại lệ (bước 4 của prototype)
 CREATE TABLE sandbox.switch (
   key   text PRIMARY KEY,

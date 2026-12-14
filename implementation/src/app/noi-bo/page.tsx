@@ -10,14 +10,17 @@ const NOTE: Record<string, string> = {
   "Phạm Thu Hà": "Nhận và xử lý hồ sơ chuyển thẩm định",
   "Đỗ Quang Huy": "Thẩm định viên thứ hai, phê duyệt hồ sơ RF-01",
   "Võ Thanh Tùng": "Xử lý khoản tạo trên core lỗi và lệnh chi lỗi",
-  "Hoàng Thị Lan": "Xem hàng đợi và hồ sơ, không thao tác",
+  "Hoàng Thị Lan": "Xem hàng đợi, hồ sơ và dashboard KPI, không thao tác",
+  "Ngô Thị Mai Anh": "Xem dashboard KPI",
+  "Trần Quốc Bảo": "Xem dashboard KPI",
 };
 
 function Login() {
   const [staff, setStaff] = useState<StaffSession[]>([]);
   const router = useRouter();
   useEffect(() => {
-    fetch("/api/staff").then((r) => r.json()).then(setStaff);
+    // Chỉ hiện tài khoản mẫu; nhân viên trong dữ liệu lịch sử (giai đoạn 8) không dùng để đăng nhập.
+    fetch("/api/staff").then((r) => r.json()).then((rows: StaffSession[]) => setStaff(rows.filter((s) => NOTE[s.fullName])));
   }, []);
   return (
     <main className="mx-auto max-w-xl px-6 py-16">

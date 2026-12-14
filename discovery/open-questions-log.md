@@ -60,6 +60,8 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | A-41 | Khách được báo bằng mẫu TB-10 khi Vận hành hủy khoản vay không giải ngân được | Prototype, PF-08 | Đặc tả màn hình mục 3, US-23 AC-3 |
 | A-42 | Lệnh chi do Vận hành gửi lại được đánh số tiếp; từ lệnh thứ 3 trở đi, lỗi nào cũng chuyển Vận hành | Prototype, PF-09 | BR-DB-04, D-08 |
 | A-43 | Số tiền thẩm định viên duyệt không vượt hạn mức D4 và không vượt số khách đề nghị | Prototype, PF-10 | BR-CR-07, decision table mục 9 |
+| A-44 | Giờ làm việc dùng để tính KPI: thứ Hai đến thứ Sáu, 8:00–12:00 và 13:00–17:00 giờ Việt Nam, chưa trừ ngày lễ; một ngày làm việc là 8 giờ | Dashboard, Q-11 | KPI-01, KPI-02, KPI-06, kpi-queries.sql |
+| A-45 | Dữ liệu dashboard là dữ liệu giả của 6 tháng sau go-live (hồ sơ bắt đầu 01/06–30/11/2026), sinh qua engine D1–D5 với tham số ở kpi-dashboard.md mục 2 | Dashboard | kpi-dashboard.md, US-28 |
 
 ## 3. Câu hỏi mở
 
@@ -99,6 +101,6 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 
 | Mã | Câu hỏi | Cần xác nhận | Ảnh hưởng | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| Q-11 | "Ngày làm việc" trong KPI-01 tính theo lịch nào: thứ Hai đến thứ Sáu, có trừ ngày lễ không? | PO, Vận hành | KPI-01, KPI-02 | Mở | Liên quan Q-16. |
+| Q-11 | "Ngày làm việc" trong KPI-01 tính theo lịch nào: thứ Hai đến thứ Sáu, có trừ ngày lễ không? | PO, Vận hành | KPI-01, KPI-02 | Có giả định | Liên quan Q-16. Giả định A-44: thứ Hai đến thứ Sáu, chưa trừ ngày lễ. |
 | Q-12 | Hồ sơ dừng ở bước nào, sau bao lâu thì được coi là bỏ ngang (hết hạn)? | PO | KPI-03, KPI-04 | Có giả định | Giả định: không có thao tác trong 30 ngày thì hết hạn. |
 | Q-19 | Dữ liệu lịch sử hồ sơ hiện có đủ thời điểm đổi trạng thái để tính baseline thật không? | CNTT | Baseline KPI | Mở | Nếu không, baseline giữ là giả định. |

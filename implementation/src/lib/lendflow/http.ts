@@ -22,7 +22,7 @@ export function handle(fn: () => Promise<unknown>) {
   );
 }
 
-export type StaffRole = "UNDERWRITER" | "OPERATIONS" | "RISK_MANAGER";
+export type StaffRole = "UNDERWRITER" | "OPERATIONS" | "RISK_MANAGER" | "BUSINESS" | "SPONSOR";
 export interface Staff { id: number; full_name: string; role: StaffRole }
 
 /** Nhân viên đăng nhập giả lập: mã nhân viên gửi trong header, chỉ vai trò được phép mới vào được (SRS mục 2). */

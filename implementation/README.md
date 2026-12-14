@@ -11,7 +11,8 @@ Cần PostgreSQL 16 chạy ở máy (mặc định `postgres://localhost/lendflo
 ```bash
 cd implementation
 npm install
-npm run db:setup  # tạo lại database lendflow từ data-models/lendflow-schema.sql và db/prototype.sql
+npm run db:setup    # tạo lại database lendflow từ data-models/lendflow-schema.sql, db/prototype.sql và data-models/kpi-queries.sql
+npm run db:history  # thêm 6 tháng dữ liệu giả cho dashboard KPI (không bắt buộc)
 npm test          # chạy TC-01 đến TC-15 của decision table
 npm run dev       # mở http://localhost:3000
 ```
@@ -25,7 +26,8 @@ Web nội bộ ở `/noi-bo`: chọn một nhân viên mẫu để đăng nhập
 | Phạm Thu Hà | Thẩm định viên | Nhận hồ sơ, duyệt trong hạn mức, từ chối, chạy lại CIC cho hồ sơ RF-07 |
 | Đỗ Quang Huy | Thẩm định viên | Mở hồ sơ Hà đang giữ (chỉ xem); phê duyệt thứ hai cho hồ sơ RF-01 |
 | Võ Thanh Tùng | Vận hành giải ngân | Thử lại tạo khoản vay, gửi lệnh chi tới tài khoản mới, hủy khoản vay |
-| Hoàng Thị Lan | Quản lý Rủi ro | Xem hàng đợi và hồ sơ, không thao tác |
+| Hoàng Thị Lan | Quản lý Rủi ro | Xem hàng đợi, hồ sơ và dashboard KPI, không thao tác |
+| Ngô Thị Mai Anh, Trần Quốc Bảo | Kinh doanh, Sponsor | Xem dashboard KPI, lọc theo tháng và kênh |
 
 Hồ sơ RF-01: nộp hai hồ sơ của hai khách khác nhau trên cùng một trình duyệt (cùng mã thiết bị). Khoản giải ngân lỗi: trên SCR-12 đặt công tắc "Cổng giải ngân" hoặc "Core banking" rồi cho một khách ký hợp đồng. Tài khoản mẫu của khách mở được ở mọi ngân hàng, nên Vận hành có thể nhập lại cùng số tài khoản ở ngân hàng khác.
 
@@ -53,3 +55,4 @@ Trang `/gia-lap` bật lỗi cho từng hệ thống (không phản hồi, hết
 | Xử lý giải ngân lỗi | [src/lib/lendflow/operations.ts](src/lib/lendflow/operations.ts) | US-23, D-08, D-11 |
 | Màn hình SCR-01 đến SCR-09 | [src/app/khach-hang/](src/app/khach-hang/) | [Đặc tả màn hình](../ui-ux/screen-specifications.md) |
 | Màn hình SCR-10 đến SCR-12 | [src/app/noi-bo/](src/app/noi-bo/) | Đặc tả màn hình mục 4 |
+| Dashboard KPI | [src/app/noi-bo/dashboard/](src/app/noi-bo/dashboard/), [src/lib/lendflow/kpi.ts](src/lib/lendflow/kpi.ts), [scripts/seed-history.ts](scripts/seed-history.ts) | US-28, [kpi-queries.sql](../data-models/kpi-queries.sql), [kpi-dashboard.md](../data-models/kpi-dashboard.md) |

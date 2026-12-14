@@ -14,7 +14,7 @@ Thiết kế cho phạm vi MVP: 9 màn hình ứng dụng khách hàng và 3 mà
 
 Tài liệu chỉ ghi những gì bản thiết kế không tự thể hiện: story liên quan, điều kiện bật nút, trạng thái lỗi. AC đầy đủ nằm ở [Product Backlog](../requirements/user-stories/product-backlog.md).
 
-Chưa vẽ: nhật ký kiểm toán (US-25), quản trị bộ rule (US-26), màn hình bán hàng (US-27), dashboard (US-28, làm ở giai đoạn 8). Lưu nháp (US-02) và đề nghị hết hạn (US-20) không cần màn hình riêng.
+Chưa vẽ: nhật ký kiểm toán (US-25), quản trị bộ rule (US-26), màn hình bán hàng (US-27), dashboard (US-28, dựng thẳng trên prototype ở giai đoạn 8, xem [Dashboard KPI](../data-models/kpi-dashboard.md)). Lưu nháp (US-02) và đề nghị hết hạn (US-20) không cần màn hình riêng.
 
 ## 2. Quy ước chung
 

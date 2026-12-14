@@ -35,7 +35,7 @@ export async function api<T = unknown>(path: string, body?: unknown): Promise<T>
 }
 
 // Web nội bộ: nhân viên đăng nhập giả lập, mã nhân viên lưu trong trình duyệt.
-export interface StaffSession { id: number; fullName: string; role: "UNDERWRITER" | "OPERATIONS" | "RISK_MANAGER" }
+export interface StaffSession { id: number; fullName: string; role: "UNDERWRITER" | "OPERATIONS" | "RISK_MANAGER" | "BUSINESS" | "SPONSOR" }
 const STAFF_KEY = "lendflow.staff";
 
 export function loadStaff(): StaffSession | null {

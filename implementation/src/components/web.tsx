@@ -5,14 +5,16 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { loadStaff, saveStaff, type StaffSession } from "@/lib/client";
 
-export const ROLE_LABEL = { UNDERWRITER: "Thẩm định viên", OPERATIONS: "Vận hành giải ngân", RISK_MANAGER: "Quản lý Rủi ro" } as const;
+export const ROLE_LABEL = { UNDERWRITER: "Thẩm định viên", OPERATIONS: "Vận hành giải ngân", RISK_MANAGER: "Quản lý Rủi ro", BUSINESS: "Kinh doanh", SPONSOR: "Sponsor" } as const;
 
 const MENU = [
   { href: "/noi-bo/tham-dinh", label: "Hàng đợi thẩm định", roles: ["UNDERWRITER", "RISK_MANAGER"] },
   { href: "/noi-bo/giai-ngan", label: "Giải ngân lỗi", roles: ["OPERATIONS"] },
+  { href: "/noi-bo/dashboard", label: "Dashboard KPI", roles: ["RISK_MANAGER", "BUSINESS", "SPONSOR"] },
 ];
 
-export const homeOf = (s: StaffSession) => (s.role === "OPERATIONS" ? "/noi-bo/giai-ngan" : "/noi-bo/tham-dinh");
+export const homeOf = (s: StaffSession) =>
+  s.role === "OPERATIONS" ? "/noi-bo/giai-ngan" : s.role === "BUSINESS" || s.role === "SPONSOR" ? "/noi-bo/dashboard" : "/noi-bo/tham-dinh";
 
 /** Khung trang nội bộ theo frame SCR-10 đến SCR-12 trong Figma. Chưa đăng nhập hoặc sai vai trò thì về trang chọn người dùng. */
 export function Shell({ title, chips, roles, children }: { title: ReactNode; chips?: ReactNode; roles: StaffSession["role"][]; children: (staff: StaffSession) => ReactNode }) {
