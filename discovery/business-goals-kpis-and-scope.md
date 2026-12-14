@@ -49,9 +49,9 @@ Tỷ lệ chuyển đổi toàn phễu: khoảng **24%**.
 | Mã | Chỉ số | Baseline | Mục tiêu sau 6 tháng vận hành | Business Goal |
 | --- | --- | --- | --- | --- |
 | KPI-01 | TAT đầu-cuối: trung vị từ nộp đủ hồ sơ đến giải ngân thành công | 3,5 ngày làm việc | ≤ 1 ngày làm việc | BG-01 |
-| KPI-02 | Thời gian ra quyết định: trung vị từ nộp đủ hồ sơ đến có quyết định | Khoảng 2 ngày làm việc (A-16) | Tự động: ≤ 5 phút; thủ công: ≤ 4 giờ làm việc | BG-01 |
+| KPI-02 | Thời gian ra quyết định: trung vị từ lúc khách đồng ý tra CIC đến có quyết định (A-49) | Khoảng 2 ngày làm việc (A-16) | Tự động: ≤ 5 phút; thủ công: ≤ 4 giờ làm việc | BG-01 |
 | KPI-03 | Tỷ lệ bỏ ngang trước quyết định | 38% | ≤ 25% | BG-02 |
-| KPI-04 | Tỷ lệ chuyển đổi toàn phễu (bắt đầu → giải ngân) | 24% | ≥ 35% | BG-02 |
+| KPI-04 | Tỷ lệ chuyển đổi toàn phễu (bắt đầu → giải ngân) | 24% | ≥ 30% (A-46) | BG-02 |
 | KPI-05 | Tỷ lệ quyết định tự động (không cần người thẩm định) | 0% | ≥ 60% | BG-03 |
 | KPI-06 | Thời gian thẩm định thủ công trung bình mỗi hồ sơ | 40 phút | ≤ 15 phút | BG-03 |
 | KPI-07 | FPD30 | 4,5% | ≤ 4,5% (không xấu đi) | BG-03 |
@@ -61,6 +61,8 @@ Tỷ lệ chuyển đổi toàn phễu: khoảng **24%**.
 **Chỉ số theo dõi, không đặt mục tiêu:** tỷ lệ duyệt (baseline 45%). Theo Sponsor (SP-Q03), dự án không nhằm nới chính sách, nên tỷ lệ duyệt chỉ được theo dõi để phát hiện thay đổi bất thường sau khi tự động hóa.
 
 KPI-07 là chỉ số "hàng rào": các KPI tốc độ chỉ được coi là đạt khi KPI-07 không xấu đi.
+
+KPI-04 không đặt độc lập được: KPI-04 ≈ (1 − KPI-03) × tỷ lệ duyệt × tỷ lệ ký × tỷ lệ giải ngân thành công. Với KPI-03 = 25%, tỷ lệ duyệt 45% và tỷ lệ ký khoảng 90%, KPI-04 đạt khoảng 30% (A-46, phát hiện DF-01 ở [Dashboard KPI](../data-models/kpi-dashboard.md)).
 
 **Quy đổi ra nhân lực thẩm định** (giữ nguyên 5.580 hồ sơ có quyết định/tháng, 160 giờ/FTE/tháng):
 
@@ -77,16 +79,16 @@ KPI-07 là chỉ số "hàng rào": các KPI tốc độ chỉ được coi là 
 | KPI | Công thức | Nguồn dữ liệu |
 | --- | --- | --- |
 | KPI-01 | Trung vị (thời điểm giải ngân thành công − thời điểm hồ sơ chuyển sang trạng thái "Đã nộp đủ"), tính theo ngày làm việc | Lịch sử trạng thái hồ sơ, kết quả giải ngân |
-| KPI-02 | Trung vị (thời điểm quyết định − thời điểm "Đã nộp đủ"), tách theo loại quyết định | Lịch sử trạng thái, bảng quyết định |
-| KPI-03 | Số hồ sơ đã bắt đầu nhưng hủy hoặc hết hạn trước khi có quyết định ÷ số hồ sơ đã bắt đầu, theo tháng bắt đầu | Lịch sử trạng thái |
-| KPI-04 | Số hồ sơ giải ngân thành công ÷ số hồ sơ đã bắt đầu, theo tháng bắt đầu | Lịch sử trạng thái |
+| KPI-02 | Trung vị (thời điểm quyết định cuối − thời điểm khách đồng ý tra CIC), tách theo nhánh tự động và nhánh qua thẩm định viên. Thời gian khách chờ trước khi đồng ý được theo dõi riêng (A-49) | Bảng đồng ý, bảng quyết định |
+| KPI-03 | Số hồ sơ đã bắt đầu nhưng hủy hoặc hết hạn trước khi có quyết định ÷ số hồ sơ đã bắt đầu, theo tháng bắt đầu. Hồ sơ trượt eKYC đủ 3 lần không tính; số của một tháng chốt sau cuối tháng 37 ngày (A-48) | Lịch sử trạng thái |
+| KPI-04 | Số hồ sơ giải ngân thành công ÷ số hồ sơ đã bắt đầu, theo tháng bắt đầu; chốt như KPI-03 | Lịch sử trạng thái |
 | KPI-05 | Số quyết định tự động duyệt và tự động từ chối ÷ tổng số quyết định | Bảng quyết định |
 | KPI-06 | Trung bình (thời điểm thẩm định viên ra quyết định − thời điểm nhận hồ sơ) | Nhật ký thao tác thẩm định |
 | KPI-07 | Số khoản quá hạn trên 30 ngày ở kỳ đầu ÷ số khoản đã đến hạn kỳ đầu, theo tháng giải ngân | Core banking (chỉ đọc, LendFlow không quản lý trả nợ) |
-| KPI-08 | Số lệnh giải ngân lỗi ở lần gửi đầu ÷ tổng số lệnh gửi | Bảng lệnh giải ngân |
+| KPI-08 | Số khoản có lệnh gửi lần đầu bị lỗi ÷ số khoản có lệnh gửi lần đầu (A-47) | Bảng lệnh giải ngân |
 | KPI-09 | Số khoản giải ngân có đủ: eKYC đạt, đồng ý xử lý dữ liệu, đồng ý tra CIC, kết quả CIC, hợp đồng đã ký ÷ tổng số khoản giải ngân | Bảng đồng ý, kết quả eKYC, CIC, hợp đồng |
 
-Các định nghĩa này sẽ thành câu SQL ở giai đoạn dashboard. "Ngày làm việc" và thời điểm hồ sơ được coi là "hết hạn" cần xác nhận (Q-11, Q-12).
+Các định nghĩa này được cài thành SQL ở [kpi-queries.sql](../data-models/kpi-queries.sql). "Ngày làm việc" và thời điểm hồ sơ được coi là "hết hạn" cần xác nhận (Q-11, Q-12).
 
 ## 5. Phạm vi MVP (MoSCoW)
 

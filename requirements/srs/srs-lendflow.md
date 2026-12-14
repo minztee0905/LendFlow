@@ -129,7 +129,7 @@ stateDiagram-v2
 | Bỏ ngang | `ABANDONED` | Hồ sơ đã đóng | Có |
 
 - Trạng thái nội bộ chi tiết hơn trạng thái khách thấy, để khách không biết hồ sơ đang được người xét hay máy xét.
-- **Thời điểm nộp đủ** của KPI-01 và KPI-02 là lúc hồ sơ vào `SCREENING`.
+- **Thời điểm nộp đủ** của KPI-01 là lúc hồ sơ vào `SCREENING`. KPI-02 tính từ lúc khách đồng ý tra CIC, tức lúc hồ sơ vào `UNDER_DECISION` (A-49).
 - Mọi chuyển trạng thái ghi một dòng nhật ký (BR-GEN-02). Chỉ chuyển theo các mũi tên trên; chuyển khác bị từ chối.
 
 ## 4. Yêu cầu chức năng

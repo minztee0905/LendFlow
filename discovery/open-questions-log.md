@@ -62,6 +62,10 @@ Vì toàn bộ stakeholder là giả lập, chưa có mục nào ở trạng th�
 | A-43 | Số tiền thẩm định viên duyệt không vượt hạn mức D4 và không vượt số khách đề nghị | Prototype, PF-10 | BR-CR-07, decision table mục 9 |
 | A-44 | Giờ làm việc dùng để tính KPI: thứ Hai đến thứ Sáu, 8:00–12:00 và 13:00–17:00 giờ Việt Nam, chưa trừ ngày lễ; một ngày làm việc là 8 giờ | Dashboard, Q-11 | KPI-01, KPI-02, KPI-06, kpi-queries.sql |
 | A-45 | Dữ liệu dashboard là dữ liệu giả của 6 tháng sau go-live (hồ sơ bắt đầu 01/06–30/11/2026), sinh qua engine D1–D5 với tham số ở kpi-dashboard.md mục 2 | Dashboard | kpi-dashboard.md, US-28 |
+| A-46 | Mục tiêu KPI-04 là ≥ 30%, suy ra từ KPI-03 ≤ 25%, tỷ lệ duyệt giữ 45% và tỷ lệ ký khoảng 90% | Dashboard, DF-01 | KPI-04 |
+| A-47 | Mẫu số KPI-08 là số khoản có lệnh gửi lần đầu, không phải tổng số lệnh (lệnh gửi lại không làm giảm tỷ lệ) | Dashboard, DF-02 | KPI-08 |
+| A-48 | KPI-03 không tính hồ sơ trượt eKYC đủ 3 lần; số KPI-03, KPI-04 của một tháng chốt sau cuối tháng 37 ngày (30 ngày đóng hồ sơ không thao tác, 7 ngày hạn đề nghị) | Dashboard, DF-03 | KPI-03, KPI-04 |
+| A-49 | KPI-02 tính từ lúc khách đồng ý tra CIC, khớp NFR-01 và US-11 AC-6; thời gian khách chờ trước đó theo dõi riêng | Dashboard, DF-04 | KPI-02, SRS mục 3 |
 
 ## 3. Câu hỏi mở
 

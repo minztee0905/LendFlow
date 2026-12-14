@@ -42,7 +42,8 @@ WITH final_decision AS (          -- quyết định cuối: tự động hoặc
 ), consents AS (
   SELECT application_id,
          bool_or(consent_type = 'PERSONAL_DATA') AS personal_data,
-         bool_or(consent_type = 'CIC') AS cic
+         bool_or(consent_type = 'CIC') AS cic,
+         min(consented_at) FILTER (WHERE consent_type = 'CIC') AS cic_consented_at
     FROM consent GROUP BY 1
 ), ekyc AS (
   SELECT application_id, bool_or(status = 'PASSED') AS passed FROM ekyc_attempt GROUP BY 1
@@ -58,6 +59,7 @@ WITH final_decision AS (          -- quyết định cuối: tự động hoặc
          a.status,
          a.created_at                    AS started_at,
          a.submitted_at,
+         c.cic_consented_at,
          fd.decided_at,
          fd.outcome                      AS decision_outcome,
          fd.outcome IN ('AUTO_APPROVED', 'MANUAL_APPROVED') AS approved,
@@ -96,8 +98,10 @@ SELECT b.*,
        date_trunc('month', b.disbursed_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS disbursed_month,
        date_trunc('month', b.first_sent_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS payout_month,
        kpi.working_hours(b.submitted_at, b.disbursed_at) / 8          AS tat_days,          -- KPI-01
-       EXTRACT(epoch FROM b.decided_at - b.submitted_at) / 60         AS decision_minutes,  -- KPI-02 nhánh tự động
-       kpi.working_hours(b.submitted_at, b.decided_at)                AS decision_work_hours, -- KPI-02 nhánh thủ công
+       -- KPI-02 tính từ lúc khách đồng ý tra CIC (A-49); hồ sơ loại ở D1 chưa tới bước đó nên tính từ lúc nộp đủ
+       EXTRACT(epoch FROM b.decided_at - COALESCE(b.cic_consented_at, b.submitted_at)) / 60 AS decision_minutes,    -- nhánh tự động
+       kpi.working_hours(COALESCE(b.cic_consented_at, b.submitted_at), b.decided_at)       AS decision_work_hours, -- nhánh thủ công
+       EXTRACT(epoch FROM b.cic_consented_at - b.submitted_at) / 60  AS cic_wait_minutes,  -- thời gian khách chờ, theo dõi riêng
        kpi.working_hours(b.assigned_at, b.manual_decided_at) * 60     AS review_minutes,    -- KPI-06
        CASE WHEN b.first_due_date + 30 < (b.core_extracted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
             THEN b.first_dpd > 30 END                                 AS fpd30              -- KPI-07, chỉ khoản đã đủ 30 ngày sau kỳ đầu
@@ -131,7 +135,10 @@ LANGUAGE sql STABLE AS $$
   UNION ALL  -- KPI-02 nhánh thủ công: trung vị giờ làm việc
   SELECT 'KPI-02-MANUAL', percentile_cont(0.5) WITHIN GROUP (ORDER BY decision_work_hours)::numeric, count(*)
     FROM f WHERE decision_month BETWEEN p_from AND p_to AND manual_path
-  UNION ALL  -- KPI-03: bỏ ngang trước quyết định / đã bắt đầu
+  UNION ALL  -- Theo dõi: trung vị phút khách chờ từ lúc nộp đủ đến lúc đồng ý tra CIC (A-49)
+  SELECT 'CIC-WAIT', percentile_cont(0.5) WITHIN GROUP (ORDER BY cic_wait_minutes)::numeric, count(*)
+    FROM f WHERE decision_month BETWEEN p_from AND p_to AND cic_wait_minutes IS NOT NULL
+  UNION ALL  -- KPI-03: bỏ ngang trước quyết định / đã bắt đầu; trượt eKYC 3 lần không tính (A-48)
   SELECT 'KPI-03', avg((status = 'ABANDONED')::int)::numeric, count(*)
     FROM f WHERE cohort_month BETWEEN p_from AND p_to
   UNION ALL  -- KPI-04: giải ngân / đã bắt đầu
@@ -146,7 +153,7 @@ LANGUAGE sql STABLE AS $$
   UNION ALL  -- KPI-07: FPD30 trên khoản đã đủ thời gian quan sát
   SELECT 'KPI-07', avg(fpd30::int)::numeric, count(*)
     FROM f WHERE disbursed_month BETWEEN p_from AND p_to AND fpd30 IS NOT NULL
-  UNION ALL  -- KPI-08: lệnh lỗi ở lần gửi đầu / số khoản có lệnh gửi
+  UNION ALL  -- KPI-08: khoản có lệnh gửi lần đầu bị lỗi / khoản có lệnh gửi lần đầu (A-47)
   SELECT 'KPI-08', avg(first_failed::int)::numeric, count(*)
     FROM f WHERE payout_month BETWEEN p_from AND p_to
   UNION ALL  -- KPI-09: khoản giải ngân đủ bằng chứng / khoản giải ngân

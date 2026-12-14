@@ -176,7 +176,7 @@ function Tiles({ data, range }: { data: Data; range: { from: string; to: string 
         return (
           <section key={k.code} className="flex flex-col gap-1 rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(20,33,61,0.06)]">
             <div className="flex items-start justify-between gap-2">
-              <span className="text-xs font-semibold text-ink/50">{k.code.replace("-AUTO", "").replace("-MANUAL", "").replace("APPROVAL", "Theo dõi")}</span>
+              <span className="text-xs font-semibold text-ink/50">{k.code.startsWith("KPI") ? k.code.replace("-AUTO", "").replace("-MANUAL", "") : "Theo dõi"}</span>
               <StatusChip v={v} />
             </div>
             <h3 className="text-sm leading-snug text-ink/80">{k.name}</h3>

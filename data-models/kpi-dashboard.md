@@ -45,8 +45,9 @@ Kết quả của engine trên dữ liệu này: 19% loại ở D1, 15% bị t�
 
 `kpi.application_fact` là materialized view, mỗi hồ sơ một dòng. View gom mốc thời gian từ `application`, `credit_decision`, `audit_log`, `payout` và bản trích từ core. Dashboard chỉ gọi các hàm `kpi.summary`, `kpi.trend`, `kpi.funnel`, `kpi.dropoff` và `kpi.refer_reasons`. Hàm `kpi.refresh()` làm mới view. Trong vận hành thật, hàm này chạy theo lịch mỗi ngày (US-28 AC-3); trên prototype có nút "Làm mới dữ liệu".
 
-Ba quy ước dùng khi tính:
+Các quy ước dùng khi tính:
 
+- **Định nghĩa KPI đã chốt ở giai đoạn này:** A-46 đến A-49, xem mục 6.
 - **Giờ làm việc (A-44):** thứ Hai đến thứ Sáu, 8:00–12:00 và 13:00–17:00 giờ Việt Nam, chưa trừ ngày lễ. Hàm `kpi.working_hours` cài quy ước này; một ngày làm việc tính là 8 giờ.
 - **Mỗi KPI lọc theo tháng của chính sự kiện nó đo:**
   - KPI-03, KPI-04: tháng bắt đầu hồ sơ.
@@ -62,15 +63,16 @@ KPI-03, KPI-04 tính cho hồ sơ bắt đầu từ tháng 6 đến tháng 10; K
 | KPI | Baseline | Mục tiêu | Kết quả | Tháng đầu → tháng cuối | Đánh giá |
 | --- | --- | --- | --- | --- | --- |
 | KPI-01 TAT đầu-cuối (trung vị) | 3,5 ngày LV | ≤ 1 | 0,19 ngày LV | 0,20 → 0,13 | Đạt |
-| KPI-02 Ra quyết định tự động (trung vị) | – | ≤ 5 phút | 1,6 phút | 1,6 → 1,6 | Đạt |
-| KPI-02 Ra quyết định thủ công (trung vị) | ~16 giờ LV | ≤ 4 giờ LV | 2,3 giờ LV | 4,9 → 1,5 | Đạt từ tháng 7 |
+| KPI-02 Ra quyết định tự động (trung vị) | – | ≤ 5 phút | 9 giây | 9 → 9 giây | Đạt; 90% hồ sơ dưới 30 giây |
+| KPI-02 Ra quyết định thủ công (trung vị) | ~16 giờ LV | ≤ 4 giờ LV | 2,0 giờ LV | 4,5 → 1,3 | Đạt từ tháng 7 |
 | KPI-03 Bỏ ngang trước quyết định | 38% | ≤ 25% | 27,6% | 31,1% → 23,9% | Chưa đạt; tháng 10 đã đạt |
-| KPI-04 Chuyển đổi toàn phễu | 24% | ≥ 35% | 29,2% | 27,1% → 31,2% | Chưa đạt, xem DF-01 |
+| KPI-04 Chuyển đổi toàn phễu | 24% | ≥ 30% (A-46) | 29,2% | 27,1% → 31,2% | Chưa đạt; đạt từ tháng 9 |
 | KPI-05 Quyết định tự động | 0% | ≥ 60% | 59,2% | 61,1% → 59,4% | Sát ngưỡng |
 | KPI-06 Thẩm định mỗi hồ sơ (trung bình) | 40 phút | ≤ 15 phút | 18,8 phút | 26,5 → 14,6 | Đạt ở tháng 11 |
 | KPI-07 FPD30 | 4,5% | ≤ 4,5% | 3,8% | 3,1% → 3,9% | Đạt, hàng rào giữ được |
 | KPI-08 Giải ngân lỗi lần đầu | 2% | ≤ 0,5% | 0,37% | 0,5% → 0,3% | Đạt |
 | KPI-09 Đủ bằng chứng tuân thủ | Chưa đo | 100% | 100% | 100% → 100% | Đạt |
+| Khách chờ trước khi đồng ý tra CIC (theo dõi) | – | – | 2,0 phút | 2,1 → 2,0 | |
 | Tỷ lệ duyệt (theo dõi) | 45% | – | 44,7% | 44,3% → 45,3% | Không đổi |
 
 ## 5. Nhận xét
@@ -81,11 +83,13 @@ KPI-03, KPI-04 tính cho hồ sơ bắt đầu từ tháng 6 đến tháng 10; K
 4. **Nhân lực thẩm định:** tháng 11 có 3.085 hồ sơ thủ công, mỗi hồ sơ 14,5 phút, tức khoảng 750 giờ, tương đương 4,7 FTE (baseline ~23 FTE, A-15). Mức này sát kịch bản "Đạt KPI-05 và KPI-06" ở tài liệu KPI mục 3.
 5. **KPI-08 dao động theo tháng** (0,1% đến 0,6%) vì mỗi tháng chỉ có 4 đến 15 lệnh lỗi. Với số nhỏ như vậy, nên đọc KPI-08 theo quý hoặc lũy kế thay vì theo từng tháng.
 
-## 6. Phát hiện chờ duyệt
+## 6. Phát hiện
 
-| Mã | Phát hiện | Đề xuất |
+Cả bốn phát hiện đã được chốt thành A-46 đến A-49 và sửa vào [tài liệu KPI](../discovery/business-goals-kpis-and-scope.md). Số liệu ở mục 4 đã tính theo định nghĩa mới.
+
+| Mã | Phát hiện | Đã chốt |
 | --- | --- | --- |
-| DF-01 | Mục tiêu KPI-04 (≥ 35%) không đạt được cùng các mục tiêu khác. KPI-04 xấp xỉ bằng (1 − bỏ ngang) × tỷ lệ duyệt × tỷ lệ ký × tỷ lệ giải ngân thành công. Với KPI-03 = 25%, tỷ lệ duyệt giữ 45% (SP-Q03) và tỷ lệ ký 91%, KPI-04 chỉ đạt khoảng 30%. Muốn đạt 35% thì bỏ ngang phải xuống khoảng 14%. | Đổi mục tiêu KPI-04 thành ≥ 30%, và ghi công thức liên hệ giữa các KPI vào tài liệu KPI |
-| DF-02 | Công thức KPI-08 chia cho "tổng số lệnh gửi". Lệnh gửi lại cũng nằm trong mẫu số, nên khoản lỗi càng phải gửi lại nhiều lần thì tỷ lệ càng thấp. | Mẫu số là số khoản có lệnh gửi lần đầu (cách SQL đang tính) |
-| DF-03 | Định nghĩa KPI-03 không nói hồ sơ trượt eKYC đủ 3 lần có tính là bỏ ngang không, và không nói khi nào số của một tháng được coi là chốt | Không tính trượt eKYC (đó là hệ thống từ chối); số của một tháng chốt sau cuối tháng 37 ngày |
-| DF-04 | KPI-02 đo từ lúc nộp đủ hồ sơ, nên gồm cả thời gian khách chờ rồi mới xác nhận OTP đồng ý tra CIC. Ở nhánh tự động, trung vị là 1,6 phút nhưng 10% hồ sơ mất trên 88 phút, phần lớn do khách | Tách KPI-02 thành hai phần: phần hệ thống tính từ lúc khách đồng ý tra CIC, phần chờ khách theo dõi riêng |
+| DF-01 | Mục tiêu KPI-04 (≥ 35%) không đạt được cùng các mục tiêu khác. KPI-04 xấp xỉ bằng (1 − bỏ ngang) × tỷ lệ duyệt × tỷ lệ ký × tỷ lệ giải ngân thành công. Với KPI-03 = 25%, tỷ lệ duyệt giữ 45% (SP-Q03) và tỷ lệ ký 91%, KPI-04 chỉ đạt khoảng 30%. Muốn đạt 35% thì bỏ ngang phải xuống khoảng 14%. | A-46: mục tiêu KPI-04 là ≥ 30%; công thức liên hệ giữa các KPI ghi ở tài liệu KPI mục 3 |
+| DF-02 | Công thức KPI-08 chia cho "tổng số lệnh gửi". Lệnh gửi lại cũng nằm trong mẫu số, nên khoản lỗi càng phải gửi lại nhiều lần thì tỷ lệ càng thấp. | A-47: mẫu số là số khoản có lệnh gửi lần đầu |
+| DF-03 | Định nghĩa KPI-03 không nói hồ sơ trượt eKYC đủ 3 lần có tính là bỏ ngang không, và không nói khi nào số của một tháng được coi là chốt | A-48: không tính trượt eKYC (đó là hệ thống từ chối); số của một tháng chốt sau cuối tháng 37 ngày |
+| DF-04 | KPI-02 đo từ lúc nộp đủ hồ sơ, nên gồm cả thời gian khách chờ rồi mới xác nhận OTP đồng ý tra CIC. Theo định nghĩa cũ, nhánh tự động có trung vị 1,6 phút nhưng 10% hồ sơ mất trên 88 phút, phần lớn do khách chưa xác nhận. Định nghĩa này cũng lệch với NFR-01 và US-11 AC-6, vốn tính từ lúc đồng ý tra CIC | A-49: KPI-02 tính từ lúc khách đồng ý tra CIC, khớp NFR-01 và US-11 AC-6; thời gian khách chờ theo dõi riêng |
